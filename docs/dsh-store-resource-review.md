@@ -15,7 +15,7 @@
 
 ## 完整性对应
 
-根 [upstream.lock.json](../upstream.lock.json) 绑定父提交 `091dce5122f5f5744ca5c34e8e9d2b9bd667d2d8` 和适配后的 178 个资源的 LF 规范化摘要.
+根 [upstream.lock.json](../upstream.lock.json) 绑定父提交 `98fb71e9f3850f24e7b343437321294f4dab7872` 和适配后的 178 个资源的 LF 规范化摘要.
 十四项直接复制资源的 Git blob 已与该父提交的原文件比对; `MANIFEST.sha256` 是 DSH 同步器在布局/正文适配后生成的派生文件, 不冒称父仓库原始 manifest.
 它完整列出 manage bundle 除清单自身外的成员. 根 lock 再绑定 manifest 自身, 避免自摘要循环.
 
@@ -120,7 +120,7 @@ flowchart TD
 
 ## 10-15. 离散 Hardy 不等式交付样例
 
-2.1.0 新增六项, 位于 `skills/math-research-workflow/assets/handoff/`. 两份选材均是演示研究稿, 不带独立审查或 Lean 通过记录.
+2.1.1 新增六项, 位于 `skills/math-research-workflow/assets/handoff/`. 两份选材均是演示研究稿, 不带独立审查或 Lean 通过记录.
 
 | 文件 | 何时读取 | 用途 |
 | --- | --- | --- |
@@ -139,7 +139,7 @@ flowchart TD
 
 ```sh
 python scripts/dsh-resource-review.py
-python scripts/dsh-resource-review.py --archive /absolute/path/math-research-dsh-2.1.0.tgz
+python scripts/dsh-resource-review.py --archive /absolute/path/math-research-dsh-2.1.1.tgz
 python tests/test_store_resource_review.py -v
 ```
 

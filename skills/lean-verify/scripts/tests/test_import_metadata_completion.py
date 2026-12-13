@@ -23,7 +23,7 @@ class CompletionControls(unittest.TestCase):
 		self.Mode = 'baseline'
 		self.Names = ['Root', 'Init']
 		self.Codes = []
-		self.Runtime = types.SimpleNamespace(LogDir=self.Directory, Command=['lean.exe'], execute=self.execute)
+		self.Runtime = types.SimpleNamespace(LogDir=self.Directory, Command=['lean.exe' if os.name == 'nt' else 'lean'], execute=self.execute)
 		self.Session = object.__new__(FeedbackSession)
 		self.Session.Runtime = self.Runtime
 		self.Session.Timeout = 1

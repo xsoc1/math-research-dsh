@@ -326,9 +326,6 @@ ROOT_TEST_PATH_REWRITES = {
 		('"plugins/math-research-workflow"', '"skills/math-research-workflow"'),
 	),
 	"test_research_state.py": (
-		# Windows exposes an empty file before the orphan closes its log handles.
-		('while(time.monotonic() < Deadline and not (self.Project / "orphan-effect").exists()):',
-		 'while(time.monotonic() < Deadline and (not (self.Project / "orphan-effect").exists() or (os.name == "nt" and state.process_identity(Record["child_pid"]) is not None))):'),
 		('state.inspect_project(self.Project)["progress"].endswith("state/RESUME.md")',
 		 'Path(state.inspect_project(self.Project)["progress"]).as_posix().endswith("state/RESUME.md")'),
 	),

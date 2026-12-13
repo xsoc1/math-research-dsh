@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "packageVersion": "2.1.0",
+  "packageVersion": "2.1.1",
   "reviewBasis": "https://github.com/AI-Scarlett/DSH-Store/issues/1185#issuecomment-6213277159",
   "resourceBaselineCommit": "ab5d04d27bb68196e1aa6ff74d787c17248b5935",
   "reviewScope": "Author explanations and content correspondence for the 2026-10-16 reply and the additional CSV and TeX assets found by replaying the current Store scanner. Store scan coverage and admission are separate decisions.",
@@ -513,7 +513,7 @@
     },
     {
       "path": "scripts/sync-from-parent.py",
-      "sha256": "fe06e575beb9b4fdd14728eca59cf19eff6e9f6896f7d01d667d1fd3b071a120"
+      "sha256": "47230729b9535d138d126eea5e9468ff8b2946d14b0d62fa56f2220d07ac7ef5"
     },
     {
       "path": "scripts/validate_all.py",
@@ -580,8 +580,8 @@
       "sha256": "caa15f16ca49a48697d39cf221a8d37f4a7faaaa5e0004a83d7d73a3667f5de6"
     }
   ],
-  "upstreamCommit": "091dce5122f5f5744ca5c34e8e9d2b9bd667d2d8",
-  "upstreamLockSha256": "75744307f154da040f33b672e12fccb377d5f4feb8a0ae33a47275623a0eefd9",
+  "upstreamCommit": "98fb71e9f3850f24e7b343437321294f4dab7872",
+  "upstreamLockSha256": "8579ad6983f4405d0b46cb72305352b1a023f7c6d274c1ab664c8a4f684ad137",
   "manifestMembers": [
     {
       "path": "skills/manage-math-research-program/SKILL.md",

@@ -147,9 +147,16 @@ class ResearchStateTests(unittest.TestCase):
 		os.kill(Record["supervisor_pid"], 9)
 		Replay = self.start("killed-supervisor", Code)
 		self.assertFalse(Replay["dispatched"])
-		while(time.monotonic() < Deadline and (not (self.Project / "orphan-effect").exists() or (os.name == "nt" and state.process_identity(Record["child_pid"]) is not None))):
+		# The child can create an empty file before flushing it and closing the
+		# inherited job logs. Wait for exit before reading or cleaning up on Windows.
+		Effect = self.Project / "orphan-effect"
+		while(time.monotonic() < Deadline):
+			if(Effect.exists() and state.process_identity(Record["child_pid"]) is None):
+				break
 			time.sleep(.02)
-		self.assertEqual((self.Project / "orphan-effect").read_text(), "once")
+		else:
+			self.fail("orphan did not finish writing the effect")
+		self.assertEqual(Effect.read_text(), "once")
 		self.assertFalse(state.job_status(self.Project, "killed-supervisor")["result_applies_to_current_inputs"])
 
 	def test_default_validation_does_not_require_a_legacy_pipeline(self):

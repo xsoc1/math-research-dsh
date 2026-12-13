@@ -7,11 +7,11 @@ It adapts the four [math-research parent plugins](https://github.com/xsoc1/rigor
 in one direction, supporting source reading, annotatable tools and research experience,
 session continuity, and Lean verification when useful.
 
-The current version is **2.1.0**, synchronized from published parent main commit
-[`091dce51`](https://github.com/xsoc1/rigorous-open-math-research/commit/091dce5122f5f5744ca5c34e8e9d2b9bd667d2d8).
+The current version is **2.1.1**, synchronized from published parent main commit
+[`98fb71e9`](https://github.com/xsoc1/rigorous-open-math-research/commit/98fb71e9f3850f24e7b343437321294f4dab7872).
 [upstream.lock.json](upstream.lock.json) records the complete parent commit and bundled file hashes.
 
-Version 2.1.0 adds project setup, reader handoffs and [submission checks](skills/lean-verify/references/v2-submission.md). For submission each claim needs a Lean theorem. Only independently confirmed external results without a callable library proof qualify as named premises. Blind readback and comparison require two independent reviewers. If the host cannot provide supported native transcripts, retain a draft.
+Version 2.1.1 adds project setup, reader handoffs and [submission checks](skills/lean-verify/references/v2-submission.md). For submission each claim needs a Lean theorem. Only independently confirmed external results without a callable library proof qualify as named premises. Blind readback and comparison require two independent reviewers. If the host cannot provide supported native transcripts, retain a draft.
 
 ## Choose an entry
 
@@ -61,7 +61,7 @@ Version 2.0.5 completes the [per-resource review for DSH STORE #1185](docs/dsh-s
 A replay against the current Store scanner found a CSV and two TeX templates
 that the status summary did not fully expose. The checked JSON inventory now
 covers all eight unscanned files and retains the previously documented Mermaid
-diagram. Version 2.1.0 adds five TeX fragments and a CSV from the handoff examples,
+diagram. Version 2.1.1 adds five TeX fragments and a CSV from the handoff examples,
 bringing the inventory to fifteen. Admission remains a Store decision.
 
 **Local development and junction installation**:

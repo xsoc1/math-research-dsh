@@ -7,11 +7,11 @@
 单向适配为四个可独立使用的 skill, 帮助研究者阅读文献, 积累可批注的工具与经验,
 续接研究任务, 并在需要时使用 Lean 验证.
 
-当前版本为 **2.1.0**, 同步自父仓库已发布 main 提交
-[`091dce51`](https://github.com/xsoc1/rigorous-open-math-research/commit/091dce5122f5f5744ca5c34e8e9d2b9bd667d2d8).
+当前版本为 **2.1.1**, 同步自父仓库已发布 main 提交
+[`98fb71e9`](https://github.com/xsoc1/rigorous-open-math-research/commit/98fb71e9f3850f24e7b343437321294f4dab7872).
 [upstream.lock.json](upstream.lock.json) 记录完整父提交和包内文件哈希.
 
-2.1.0 新增本地开题、研究交付和[正式提交核验](skills/lean-verify/references/v2-submission.md). 研究稿可保留缺口. 正式提交每项结论须有 Lean 定理, 仅外部已有确认且没有可调用库证明的引用可作为具名公理. 盲读与整稿复核使用两个独立代理. 如当前宿主不能提供受支持的真实派发和完成记录, 保留研究稿, 不生成通过回执.
+2.1.1 新增本地开题、研究交付和[正式提交核验](skills/lean-verify/references/v2-submission.md). 研究稿可保留缺口. 正式提交每项结论须有 Lean 定理, 仅外部已有确认且没有可调用库证明的引用可作为具名公理. 盲读与整稿复核使用两个独立代理. 如当前宿主不能提供受支持的真实派发和完成记录, 保留研究稿, 不生成通过回执.
 
 ## 选择入口
 
@@ -57,7 +57,7 @@ Profile 验收与商城仍受权限策略阻断的状态见
 2.0.5 补齐 DSH STORE #1185 的[逐项审查材料](docs/dsh-store-resource-review.md):
 按商城当前扫描器重放, 将此前摘要未完整显示的 CSV 与两份 TeX 模板纳入 JSON 清单和漂移校验.
 清单覆盖重放发现的八个未扫描文件, 并保留此前已说明的 Mermaid 资源.
-2.1.0 另补五份 TeX 片段和一份 CSV 的使用边界, 逐项核对十五份资源. 作者核验不代表商城准入.
+2.1.1 另补五份 TeX 片段和一份 CSV 的使用边界, 逐项核对十五份资源. 作者核验不代表商城准入.
 
 **本地开发与 junction 安装**:
 

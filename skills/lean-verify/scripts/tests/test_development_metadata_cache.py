@@ -251,7 +251,8 @@ class DevelopmentMetadataControls(unittest.TestCase):
 	def setUp(self):
 		self.Temp = tempfile.TemporaryDirectory(prefix="metadata-cache-pure-", dir=os.environ.get("LEAN_VERIFY_TEST_TMPDIR"))
 		self.addCleanup(self.Temp.cleanup)
-		self.Directory = Path(self.Temp.name)
+		# Match LeanRuntime: a Windows TEMP short name can differ from Source.resolve().
+		self.Directory = Path(self.Temp.name).resolve()
 		self.Runtime = PureRuntime(self.Directory)
 		self.ToolsDirectory = self.Directory / "loaded-tools"
 		self.ToolsDirectory.mkdir()
@@ -963,7 +964,7 @@ else:
 		# complete epoch. Supply real bytes for this synthetic runtime identity;
 		# no fixture executable is launched and the production guards stay active.
 		Prefix = self.Directory / "synthetic-forest-runtime"
-		Command = Prefix / "bin" / "lean.exe"
+		Command = Prefix / "bin" / ("lean.exe" if os.name == "nt" else "lean")
 		Command.parent.mkdir(parents=True)
 		Command.write_bytes(b"synthetic command bytes; never executable or launched")
 		self.Runtime.Command = [str(Command)]

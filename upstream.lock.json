@@ -21,8 +21,8 @@
     "lean-verify/scripts/lean_submission.py": "75991d27c7d742041d8a470189fd7192bc5c7c20ed2ea845ccaf967914cd8e49",
     "lean-verify/scripts/run_manifest.schema.json": "62377ef276348c3a92e555f4a4246890e75f68c452eefa1b6430a1ddc2111a69",
     "lean-verify/scripts/tests/develop_tool_race_fixture.py": "f40b245e3a998fec7755953b584b3177727e0c1b05682c862f4534207b61dd19",
-    "lean-verify/scripts/tests/test_development_metadata_cache.py": "4573df14cd5e7928ca8f03c065fd44b230c6a89f867ed260a0c310a00b68dec5",
-    "lean-verify/scripts/tests/test_import_metadata_completion.py": "25918adf23b31a10b48527849ec8c3fffe66858730dbdb050947be6c20554acd",
+    "lean-verify/scripts/tests/test_development_metadata_cache.py": "b004e51d9f2510e3db478853e8a0dfacee52b29a00169ca90d5dc50d1ff35bc0",
+    "lean-verify/scripts/tests/test_import_metadata_completion.py": "e34c54bd2f00e0f62b98d20fe77eff8233632f0fc478c1db5779229d2463ba8a",
     "lean-verify/scripts/tests/test_import_metadata_real.py": "422c68c05d826312ba5e19eeb42ebbced465c619f34328d5004bc5d36f70982c",
     "lean-verify/scripts/tests/test_lean_develop.py": "12f78a1991212552b9daab653ccfbde55d262030de29dc4a752fc277f37c3cec",
     "lean-verify/scripts/tests/test_lean_develop_real.py": "0bd019c4dfd35749b926c7b259698515feeebb56a5ce9123342cad99a5697a7e",
@@ -179,5 +179,5 @@
     "rigorous-open-math-research/references/subagent-delegation.md": "bb79b71e5a57202f322dc1a12d998068c22336b2e2f3c24512d91e05bf294508",
     "rigorous-open-math-research/references/v2-research-experience.md": "e815c4b8553814b7ae08d58108d7a627bfbb9d4b82718da06cac8426f5ffa02d"
   },
-  "upstream_commit": "091dce5122f5f5744ca5c34e8e9d2b9bd667d2d8"
+  "upstream_commit": "98fb71e9f3850f24e7b343437321294f4dab7872"
 }
