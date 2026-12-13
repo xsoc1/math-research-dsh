@@ -1,0 +1,51 @@
+{
+	"title": "离散 Hardy 不等式的最优常数",
+	"goal": "Q1",
+	"result": "常数 $4$ 对所有长度都成立. 本稿尚缺匹配下界, 因而不能断言 $4$ 最优.",
+	"idea": "对平方差分部求和, 把位置权重转移到差分上. Cauchy 不等式提示, 若要接近等号, 应使 $j(x_j-x_{j+1})$ 与 $x_j+x_{j+1}$ 近似成比例.",
+	"routes": "取 $x_j=j^{-1/2}$ 时, 两者在 $1\\ll j<n$ 渐近成比例. 但跳到零的最后一步就耗费 $n$ 的能量, 而分子只按对数增长. 这只排除了直接截断, 没有排除幂律本身.",
+	"decision": "能否只调整边界匹配方式, 让末端损失低于主项量级? 若能, 先比较分子与能量的首项系数, 再考虑改动整个试探函数.",
+	"replay": "在 `evidence/` 中运行 `python example.py`, 对照 [数值表](evidence/sample.csv). 仅检验直接截断, 不给出最优常数的证明.",
+	"facts": [
+		{
+			"id": "L1",
+			"label": "统一上界",
+			"kind": "proof",
+			"statement": "对原题中的任意序列, 有 $A(x)\\le 4E(x)$.",
+			"body": "@upper.tex"
+		},
+		{
+			"id": "L2",
+			"label": "直接截断失效",
+			"kind": "proof",
+			"reuse": {
+				"use": "检验截断构造时先算最后一次跳跃. 单个边界项就可能耗尽能量预算.",
+				"conditions": "这里只排除直接截断的幂律序列, 不排除改变边界匹配方式.",
+				"reopen": "末端能量降到对数主项以下后, 再比较分子与总能量的首项系数."
+			},
+			"statement": "取 $x_j=j^{-1/2}$ $(1\\le j\\le n)$ 及 $x_{n+1}=0$, 则 $A(x)/E(x)\\to0$.",
+			"body": "@endpoint.tex"
+		},
+		{
+			"id": "Q1",
+			"label": "常数的最优性",
+			"kind": "open",
+			"needs": ["L1"],
+			"related": ["L2"],
+			"statement": "@question.tex",
+			"body": "在已知上界下, 只需证明或否定: 对每个 $\\varepsilon>0$, 存在 $n\\ge1$ 和满足端点条件的非零实序列, 使 $A(x)>(4-\\varepsilon)E(x)$."
+		},
+		{
+			"id": "N1",
+			"label": "截断样本",
+			"kind": "observation",
+			"related": ["L2"],
+			"statement": "直接截断时, 取 $n=100, 10000$, 比值分别小于 $0.052, 0.001$.",
+			"body": "样本只描述该构造, 不能据此缩小适用于所有序列的常数.",
+			"evidence": [
+				"example.py",
+				"sample.csv"
+			]
+		}
+	]
+}

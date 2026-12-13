@@ -6,7 +6,7 @@ It is not a DSH STORE approval or an independent security audit.
 
 ## Package and host
 
-- Package: `math-research-dsh` 2.0.5, one additive Cordis Patch entry
+- Package: `math-research-dsh` 2.1.0, one additive Cordis Patch entry
   (`math-research-dsh`) and four packaged skills.
 - Host integration: `index.mjs` reads the packaged `SKILL.md` files and registers
   them with DSH's injected public `ctx.skills.register` service. It neither
@@ -29,7 +29,7 @@ It is not a DSH STORE approval or an independent security audit.
 The [resource review](dsh-store-resource-review.md) and its
 [JSON inventory](dsh-store-resource-review.json) cover the six resources from
 the 2026-10-16 reply and the CSV and two TeX templates found in a replay of the
-current scanner. The root resource lock, file hashes, parent Git blobs, complete
+scanner used in that review, plus six handoff resources added in 2.1.0. The root resource lock, file hashes, parent Git blobs, complete
 manage manifest mapping and consumer source hashes make the correspondence
 inspectable. The current Store gate still requires complete scan coverage before
 a capability review can grant guarded admission.
@@ -51,6 +51,8 @@ installed by this Bundle.
 
 | Surface | Capability and trigger | Boundary |
 | --- | --- | --- |
+| Research startup and delivery | On request, initialize a local Git project or render selected evidence in a fresh output folder | No remote creation. Optional PDF rendering runs XeLaTeX on trusted input only. |
+| Lean submission | Recheck each theorem and external citation against current files and two independently received reviews | Writes local evidence and a new packet. No upload or automatic dispatch. Without supported native transcripts the handoff remains a draft. |
 | Bundle loading | Reads four packaged `SKILL.md` files | No project write or network request on load |
 | Research helpers | Read and write user-selected project, evidence and log paths | Caller chooses the workspace and should review generated changes |
 | Blueprint viewer | Browser `fetch` reads its same-origin `blueprint.json` | No remote service is required by the Bundle |

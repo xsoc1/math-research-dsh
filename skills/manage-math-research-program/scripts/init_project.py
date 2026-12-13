@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Initialize a manage-math-research-program repository.
+"""Initialize the legacy management layout (not a Git initializer).
 
 This script creates only project-management files. It never creates any
 problem-level artifacts owned by $rigorous-open-math-research.
@@ -11,6 +11,7 @@ import argparse
 import json
 import re
 import shutil
+import sys
 from datetime import datetime, timezone
 from hashlib import sha256
 from pathlib import Path

@@ -39,7 +39,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -56,6 +56,10 @@ jobs:
         run: python tests/test_store_packaging.py -v
       - name: Test resource review drift and coverage rejection
         run: python tests/test_store_resource_review.py -v
+      - name: Test project creation and delivery
+        run: |
+          python tests/test_project_start.py
+          python tests/test_delivery.py
       - name: Test durable 2.0 continuity
         run: python tests/test_research_state.py -v
       - name: Test source reading and annotation integrity
@@ -68,6 +72,21 @@ jobs:
         run: python tests/smoke_skill_sources.py
       - name: Test bundled library and experience; report optional Q9 skip
         run: python -m unittest discover -s skills/manage-math-research-program/scripts/tests -p "test_*.py" -v
+
+  portable-lean:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Install portable test dependencies
+        run: python -m pip install pyyaml jsonschema
       - name: Test portable Lean controls; report unconfigured compiler skip
         env:
           LEAN_VERIFY_TEST_TMPDIR: ${{ runner.temp }}

@@ -1,6 +1,6 @@
 ---
 name: lean-verify
-description: Use Lean 4 compiler feedback during research and verify a precise formal target against its intended mathematical statement. Check execution, target identity, transitive axioms and semantic scope, preserving reproducible evidence and reusable reviews.
+description: Develop Lean 4 proofs, check exact statements and transitive axioms, and prepare reviewed mathematical submissions with complete Lean coverage.
 ---
 
 ## DSH runtime notes (DSH adaptation)
@@ -16,48 +16,30 @@ Plugin-level Lean helpers, templates and tests live in this bundle's
 
 # Lean verification
 
-Use Lean where it helps the mathematics: test a local lemma, formalize a bridge,
-inspect a goal or verify a root theorem. A small target needs no node ledger.
-For commands and result formats, read [the verification tools](references/v2-verification.md).
+During research use [proof development](references/v2-development.md) for
+library search, interface probes, trial/save and durable jobs. Test small
+lemmas directly. Warm compiler sessions are fine. No submission paperwork.
 
-Distinguish four questions:
+For a result, write the intended Lean type from the original problem before
+checking the [exact declaration](references/v2-verification.md). Inspect
+binders, definitions, universes, dependencies and current evidence. A build
+or scan cannot replace a proof. An implication proves only the implication.
+Timeouts and open leaves remain unresolved. Preserve failed runs.
 
-1. What actually ran, in which Lean and dependency environment, and did it finish?
-2. What exact declaration, implicit hypotheses, universes and definitions does
-   Lean elaborate, and does that mean the intended mathematical statement?
-3. Is the target's actual dependency closure free of unproved or unaccepted
-   assumptions, including assumptions hidden in imported declarations or defs?
-4. Which source, environment and evidence hashes does this result describe?
+**Before submitting mathematics**, follow [submission](references/v2-submission.md).
+Map every asserted result to a checked theorem, including supporting lemmas,
+negative answers and finite claims. Use proved library declarations first.
+Only an independently confirmed external result with no callable library
+equivalent may be a named axiom. Never axiomatize our work or a missing bridge.
 
-A build result applies to its actual checked scope. File scans are diagnostics;
-root validation needs the exact declaration and transitive axiom inspection.
-Missing targets, unavailable tools, failed builds and timeouts are not success.
-A proved implication `H -> T` is a conditional result when the desired target is
-`T`. Allowed foundational axioms are a policy about the actual closure, not a
-requirement that every proof use all of them.
+Have a fresh subagent read back actual types and definitions blind. A different
+fresh reviewer must check the intended mathematics, every cited premise and
+library search, and coverage of the complete material. No inherited author
+context or self-approval. Missing evidence or review leaves a draft.
 
-Read back important target statements, definitions and conversion lemmas in
-mathematical language. Inspect hidden or impossible assumptions, empty domains,
-boundary cases and specialized parameters where relevant. Compare this with the
-user's intended theorem; restating the intended theorem is not a semantic audit.
-A machine match to a saved contract does not establish that the contract itself
-means the right thing.
-
-Use incremental compiler feedback and warm environments while developing a
-proof. Typed open leaves and alternative routes can make a large construction
-manageable: all dependencies of the selected route must close, while an unused
-failed route need not. A cycle cannot justify itself. Final success requires a
-materialized root proof, not a graph's completion flags.
-
-Reuse semantic review when its target, relevant definitions and environment
-remain unchanged; proof-body changes still need fresh machine checking. Changed
-inputs invalidate the affected evidence. Full compiler logs and explicit job
-identities support interrupted work. LSP state and build caches are replaceable
-acceleration, never the sole record of a verification result.
-
-Present machine results, semantic review, root closure and evidence scope
-separately. State any remaining leaves and assumptions. Independent review or an
-additional checker can add evidence where useful; neither cloud platforms nor
-per-obligation LLM re-proving is required for every proof.
+Seal only the reviewed bytes. Report strict results separately from proofs
+relative to named external axioms; never turn an open strict root into a pass.
+Reuse unchanged evidence, recheck changed inputs. Keep formal checks, semantic
+review and publication separate.
 
 [Release history](references/changelog.md).

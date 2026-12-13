@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "packageVersion": "2.0.5",
+  "packageVersion": "2.1.0",
   "reviewBasis": "https://github.com/AI-Scarlett/DSH-Store/issues/1185#issuecomment-6213277159",
   "resourceBaselineCommit": "ab5d04d27bb68196e1aa6ff74d787c17248b5935",
   "reviewScope": "Author explanations and content correspondence for the 2026-10-16 reply and the additional CSV and TeX assets found by replaying the current Store scanner. Store scan coverage and admission are separate decisions.",
@@ -39,7 +39,7 @@
     },
     {
       "path": "skills/lean-verify/scripts/LeanVerifyProbe.lean.template",
-      "purpose": "Lean 元程序探针: 读取实际声明、完整类型、传递公理、定义依赖、语义依赖和导入模块信息, 可比较预期类型.",
+      "purpose": "Lean 元程序探针: 读取实际声明、完整类型、传递公理、定义依赖、语义依赖和导入模块信息, 可比较预期类型. 核对投影依赖约定, 可按请求导出完整作用域类型.",
       "activation": "verify_lean_project.py 的 extract_target 在用户请求目标验证时读取模板, expandtabs(2) 后写为临时 LeanVerifyProbe.lean, 编译后由 InspectRoot.lean 导入并调用 #lean_verify_v2.",
       "execution": "这是延迟执行的 Lean 元程序, 不是纯说明文档. 它导入 Lean, 遍历所选 Lean Environment 并执行命令 elaborator; 宿主加载四项技能时不编译它.",
       "file_access": "findOLean 解析已加载模块的 olean 路径; 最后一条命令以 IO.FS.writeFile 写调用方指定的 JSON 输出. 当前 Python caller 将输出设为 WorkDir/declaration.json, 并记录生成源码和编译工件身份.",
@@ -48,7 +48,7 @@
       "provenance": {
         "kind": "parent-copy",
         "path": "plugins/lean-verify/scripts/LeanVerifyProbe.lean.template",
-        "gitBlobSha1": "afac988f9ddced8e096aa4fae725f0dabb9ccae3"
+        "gitBlobSha1": "0dca68b4465b1fcb8d0738dfe803d93cf4358fe5"
       },
       "references": [
         {
@@ -65,13 +65,13 @@
         }
       ],
       "identity": {
-        "bytes": 8366,
-        "sha256": "4299cc51119b911992511b2ce05e114dfdcbe5d698b4639838585e74c62a7a7f",
-        "lfSha256": "4299cc51119b911992511b2ce05e114dfdcbe5d698b4639838585e74c62a7a7f",
-        "gitBlobSha1": "afac988f9ddced8e096aa4fae725f0dabb9ccae3"
+        "bytes": 21437,
+        "sha256": "3fcfc2b443d5ac13222e69b8d8abc4ad363a7beb02e85456b972add300e6c4ae",
+        "lfSha256": "3fcfc2b443d5ac13222e69b8d8abc4ad363a7beb02e85456b972add300e6c4ae",
+        "gitBlobSha1": "0dca68b4465b1fcb8d0738dfe803d93cf4358fe5"
       },
       "lockKey": "lean-verify/scripts/LeanVerifyProbe.lean.template",
-      "lockSha256": "4299cc51119b911992511b2ce05e114dfdcbe5d698b4639838585e74c62a7a7f"
+      "lockSha256": "3fcfc2b443d5ac13222e69b8d8abc4ad363a7beb02e85456b972add300e6c4ae"
     },
     {
       "path": "skills/manage-math-research-program/MANIFEST.sha256",
@@ -97,13 +97,13 @@
         }
       ],
       "identity": {
-        "bytes": 7029,
-        "sha256": "509feb9f289a087c6d9df636fd2b41ab9a97331f9c89a69dd8f40710fff11b9b",
-        "lfSha256": "509feb9f289a087c6d9df636fd2b41ab9a97331f9c89a69dd8f40710fff11b9b",
-        "gitBlobSha1": "4610214dd2c3a625695bf8eda801ff51c0caf96c"
+        "bytes": 8017,
+        "sha256": "d0db93c4e8a4d7357a9c98708d8a08c94f199565751a9854f9774e8fca93ba49",
+        "lfSha256": "d0db93c4e8a4d7357a9c98708d8a08c94f199565751a9854f9774e8fca93ba49",
+        "gitBlobSha1": "d091c72ff52a6606a008747d8428e0083f94ed96"
       },
       "lockKey": "manage-math-research-program/MANIFEST.sha256",
-      "lockSha256": "509feb9f289a087c6d9df636fd2b41ab9a97331f9c89a69dd8f40710fff11b9b"
+      "lockSha256": "d0db93c4e8a4d7357a9c98708d8a08c94f199565751a9854f9774e8fca93ba49"
     },
     {
       "path": "skills/manage-math-research-program/assets/blueprint-accepted-knowledge/backups/.gitkeep",
@@ -304,6 +304,206 @@
       },
       "lockKey": "manage-math-research-program/assets/proof-paper.template.tex",
       "lockSha256": "3aa539029d6e696250524e51bc9726ceedd784f074b82b604d28204240d8767d"
+    },
+    {
+      "path": "skills/math-research-workflow/assets/handoff/endpoint.tex",
+      "purpose": "末端差分能量导致直接截断失效的证明",
+      "activation": "仅在使用相应选材 JSON 时由 deliver.py 收集. 注册技能不读取.",
+      "execution": "TeX 数学片段. 默认仅组装源码; --pdf 显式启用 XeLaTeX. 不含外部文件、shell 或网络调用.",
+      "file_access": "导出器在项目内读取明确列出的文件, 原字节留在 evidence/. 不覆盖已有交付包.",
+      "external_calls": "仅调用方按需启动 XeLaTeX, 以 -no-shell-escape 在临时目录运行, 依赖本地 TeX 环境.",
+      "failure_boundary": "缺材料或编译失败不生成成品. 只处理可信源码. 示例不是独立审查或 Lean 核验回执.",
+      "provenance": {
+        "kind": "parent-copy",
+        "path": "plugins/math-research-workflow/assets/handoff/endpoint.tex",
+        "gitBlobSha1": "e8e9ef622d851c47889b1bb8a491b561522996a0"
+      },
+      "references": [
+        {
+          "path": "skills/math-research-workflow/assets/handoff/brief.json",
+          "anchor": "endpoint.tex"
+        },
+        {
+          "path": "skills/math-research-workflow/scripts/deliver.py",
+          "anchor": "def material(Value, Links):"
+        }
+      ],
+      "identity": {
+        "bytes": 284,
+        "sha256": "71568766645cd21faf8741d88c519e805390b6910f0faf57d1b5777b4deb70bf",
+        "lfSha256": "71568766645cd21faf8741d88c519e805390b6910f0faf57d1b5777b4deb70bf",
+        "gitBlobSha1": "e8e9ef622d851c47889b1bb8a491b561522996a0"
+      },
+      "lockKey": "math-research-workflow/assets/handoff/endpoint.tex",
+      "lockSha256": "71568766645cd21faf8741d88c519e805390b6910f0faf57d1b5777b4deb70bf"
+    },
+    {
+      "path": "skills/math-research-workflow/assets/handoff/question.tex",
+      "purpose": "两个交付样例的原问题和记号",
+      "activation": "仅在使用相应选材 JSON 时由 deliver.py 收集. 注册技能不读取.",
+      "execution": "TeX 数学片段. 默认仅组装源码; --pdf 显式启用 XeLaTeX. 不含外部文件、shell 或网络调用.",
+      "file_access": "导出器在项目内读取明确列出的文件, 原字节留在 evidence/. 不覆盖已有交付包.",
+      "external_calls": "仅调用方按需启动 XeLaTeX, 以 -no-shell-escape 在临时目录运行, 依赖本地 TeX 环境.",
+      "failure_boundary": "缺材料或编译失败不生成成品. 只处理可信源码. 示例不是独立审查或 Lean 核验回执.",
+      "provenance": {
+        "kind": "parent-copy",
+        "path": "plugins/math-research-workflow/assets/handoff/question.tex",
+        "gitBlobSha1": "678c00b991a181f7a4c1234065ade2d345cb3109"
+      },
+      "references": [
+        {
+          "path": "skills/math-research-workflow/assets/handoff/brief.json",
+          "anchor": "question.tex"
+        },
+        {
+          "path": "skills/math-research-workflow/assets/handoff/solved.json",
+          "anchor": "question.tex"
+        },
+        {
+          "path": "skills/math-research-workflow/scripts/deliver.py",
+          "anchor": "def material(Value, Links):"
+        }
+      ],
+      "identity": {
+        "bytes": 261,
+        "sha256": "ad2433a1305a5c29f6921f41a509872c80646c852c592c918d77e76fb9077d25",
+        "lfSha256": "ad2433a1305a5c29f6921f41a509872c80646c852c592c918d77e76fb9077d25",
+        "gitBlobSha1": "678c00b991a181f7a4c1234065ade2d345cb3109"
+      },
+      "lockKey": "math-research-workflow/assets/handoff/question.tex",
+      "lockSha256": "ad2433a1305a5c29f6921f41a509872c80646c852c592c918d77e76fb9077d25"
+    },
+    {
+      "path": "skills/math-research-workflow/assets/handoff/remainder.tex",
+      "purpose": "平方和余项与严格不等式的证明",
+      "activation": "仅在使用相应选材 JSON 时由 deliver.py 收集. 注册技能不读取.",
+      "execution": "TeX 数学片段. 默认仅组装源码; --pdf 显式启用 XeLaTeX. 不含外部文件、shell 或网络调用.",
+      "file_access": "导出器在项目内读取明确列出的文件, 原字节留在 evidence/. 不覆盖已有交付包.",
+      "external_calls": "仅调用方按需启动 XeLaTeX, 以 -no-shell-escape 在临时目录运行, 依赖本地 TeX 环境.",
+      "failure_boundary": "缺材料或编译失败不生成成品. 只处理可信源码. 示例不是独立审查或 Lean 核验回执.",
+      "provenance": {
+        "kind": "parent-copy",
+        "path": "plugins/math-research-workflow/assets/handoff/remainder.tex",
+        "gitBlobSha1": "e1b4cb7390a2e283fa079e1fc247a5c7af143985"
+      },
+      "references": [
+        {
+          "path": "skills/math-research-workflow/assets/handoff/solved.json",
+          "anchor": "remainder.tex"
+        },
+        {
+          "path": "skills/math-research-workflow/scripts/deliver.py",
+          "anchor": "def material(Value, Links):"
+        }
+      ],
+      "identity": {
+        "bytes": 343,
+        "sha256": "3be83d26dcb83eaf24a7f948850355e72e3b43ab0da8c3a7af842b41bf50e798",
+        "lfSha256": "3be83d26dcb83eaf24a7f948850355e72e3b43ab0da8c3a7af842b41bf50e798",
+        "gitBlobSha1": "e1b4cb7390a2e283fa079e1fc247a5c7af143985"
+      },
+      "lockKey": "math-research-workflow/assets/handoff/remainder.tex",
+      "lockSha256": "3be83d26dcb83eaf24a7f948850355e72e3b43ab0da8c3a7af842b41bf50e798"
+    },
+    {
+      "path": "skills/math-research-workflow/assets/handoff/sample.csv",
+      "purpose": "直接截断在四个长度下的数值样本, 由 example.py 输出, 不作为证明",
+      "activation": "仅在使用相应选材 JSON 时由 deliver.py 收集. 注册技能不读取.",
+      "execution": "CSV 纯表格, 不执行或调用生成器.",
+      "file_access": "导出器在项目内读取明确列出的文件, 原字节留在 evidence/. 不覆盖已有交付包.",
+      "external_calls": "无网络. 重放时手动运行 Python 标准库程序.",
+      "failure_boundary": "缺材料或编译失败不生成成品. 只处理可信源码. 示例不是独立审查或 Lean 核验回执.",
+      "provenance": {
+        "kind": "parent-copy",
+        "path": "plugins/math-research-workflow/assets/handoff/sample.csv",
+        "gitBlobSha1": "84f618dacbdb3d939bbdfb475bdefe1e18812042"
+      },
+      "references": [
+        {
+          "path": "skills/math-research-workflow/assets/handoff/brief.json",
+          "anchor": "sample.csv"
+        },
+        {
+          "path": "skills/math-research-workflow/scripts/deliver.py",
+          "anchor": "def collect(Name):"
+        },
+        {
+          "path": "skills/math-research-workflow/assets/handoff/example.py",
+          "anchor": "print(\"n,A,E,A/E\")"
+        }
+      ],
+      "identity": {
+        "bytes": 182,
+        "sha256": "f450b77a3a64bbebd8ef6349735d4d2b080cc6d70cd6c6ca6987c034a6de76d0",
+        "lfSha256": "f450b77a3a64bbebd8ef6349735d4d2b080cc6d70cd6c6ca6987c034a6de76d0",
+        "gitBlobSha1": "84f618dacbdb3d939bbdfb475bdefe1e18812042"
+      },
+      "lockKey": "math-research-workflow/assets/handoff/sample.csv",
+      "lockSha256": "f450b77a3a64bbebd8ef6349735d4d2b080cc6d70cd6c6ca6987c034a6de76d0"
+    },
+    {
+      "path": "skills/math-research-workflow/assets/handoff/sharp.tex",
+      "purpose": "平移试探序列给出匹配下界的证明",
+      "activation": "仅在使用相应选材 JSON 时由 deliver.py 收集. 注册技能不读取.",
+      "execution": "TeX 数学片段. 默认仅组装源码; --pdf 显式启用 XeLaTeX. 不含外部文件、shell 或网络调用.",
+      "file_access": "导出器在项目内读取明确列出的文件, 原字节留在 evidence/. 不覆盖已有交付包.",
+      "external_calls": "仅调用方按需启动 XeLaTeX, 以 -no-shell-escape 在临时目录运行, 依赖本地 TeX 环境.",
+      "failure_boundary": "缺材料或编译失败不生成成品. 只处理可信源码. 示例不是独立审查或 Lean 核验回执.",
+      "provenance": {
+        "kind": "parent-copy",
+        "path": "plugins/math-research-workflow/assets/handoff/sharp.tex",
+        "gitBlobSha1": "1d432e27921e447d92cf936c9d58326bbb872ae0"
+      },
+      "references": [
+        {
+          "path": "skills/math-research-workflow/assets/handoff/solved.json",
+          "anchor": "sharp.tex"
+        },
+        {
+          "path": "skills/math-research-workflow/scripts/deliver.py",
+          "anchor": "def material(Value, Links):"
+        }
+      ],
+      "identity": {
+        "bytes": 731,
+        "sha256": "4c31cb0fc9f61a154997278f43501cb2e1eb769de3e3b229225d5bb8580724dc",
+        "lfSha256": "4c31cb0fc9f61a154997278f43501cb2e1eb769de3e3b229225d5bb8580724dc",
+        "gitBlobSha1": "1d432e27921e447d92cf936c9d58326bbb872ae0"
+      },
+      "lockKey": "math-research-workflow/assets/handoff/sharp.tex",
+      "lockSha256": "4c31cb0fc9f61a154997278f43501cb2e1eb769de3e3b229225d5bb8580724dc"
+    },
+    {
+      "path": "skills/math-research-workflow/assets/handoff/upper.tex",
+      "purpose": "利用分部求和得到统一上界的证明",
+      "activation": "仅在使用相应选材 JSON 时由 deliver.py 收集. 注册技能不读取.",
+      "execution": "TeX 数学片段. 默认仅组装源码; --pdf 显式启用 XeLaTeX. 不含外部文件、shell 或网络调用.",
+      "file_access": "导出器在项目内读取明确列出的文件, 原字节留在 evidence/. 不覆盖已有交付包.",
+      "external_calls": "仅调用方按需启动 XeLaTeX, 以 -no-shell-escape 在临时目录运行, 依赖本地 TeX 环境.",
+      "failure_boundary": "缺材料或编译失败不生成成品. 只处理可信源码. 示例不是独立审查或 Lean 核验回执.",
+      "provenance": {
+        "kind": "parent-copy",
+        "path": "plugins/math-research-workflow/assets/handoff/upper.tex",
+        "gitBlobSha1": "a5aa270fe80da934fb749a7296240f6059538c21"
+      },
+      "references": [
+        {
+          "path": "skills/math-research-workflow/assets/handoff/brief.json",
+          "anchor": "upper.tex"
+        },
+        {
+          "path": "skills/math-research-workflow/scripts/deliver.py",
+          "anchor": "def material(Value, Links):"
+        }
+      ],
+      "identity": {
+        "bytes": 420,
+        "sha256": "1b10866d116d0f39f7e4dd2d2e477465d76db264c021e419a77748ba53601558",
+        "lfSha256": "1b10866d116d0f39f7e4dd2d2e477465d76db264c021e419a77748ba53601558",
+        "gitBlobSha1": "a5aa270fe80da934fb749a7296240f6059538c21"
+      },
+      "lockKey": "math-research-workflow/assets/handoff/upper.tex",
+      "lockSha256": "1b10866d116d0f39f7e4dd2d2e477465d76db264c021e419a77748ba53601558"
     }
   ],
   "sourceBindings": [
@@ -313,7 +513,7 @@
     },
     {
       "path": "scripts/sync-from-parent.py",
-      "sha256": "4856d604be360d2ccd9701e266ff3b49f543868ac1cb7055fa56f6a63352b57b"
+      "sha256": "fe06e575beb9b4fdd14728eca59cf19eff6e9f6896f7d01d667d1fd3b071a120"
     },
     {
       "path": "scripts/validate_all.py",
@@ -321,19 +521,19 @@
     },
     {
       "path": "skills/lean-verify/SKILL.md",
-      "sha256": "e1a15eb9ab046dc758469afcfe83b22fa59621155270d5b1b92d247dd8f4286b"
+      "sha256": "2baca2800e620c3c1701d435c2cc085129c567cf44526e285184dcf3ad89d4a8"
     },
     {
       "path": "skills/lean-verify/references/changelog.md",
-      "sha256": "9a0c3da02a34cecf57080ddc7fc8a6e95e327d304fac6c3e9d289ffce534a74c"
+      "sha256": "6fb31c2dd1551d7a2ca7cd5fad9ae75d43c6eac41fa0d8612001548bb15ba8fb"
     },
     {
       "path": "skills/lean-verify/scripts/lean_evidence.py",
-      "sha256": "acfc329ae136d491293020dc0b1001f27b2b43200466962c07c83d960e991be1"
+      "sha256": "72262d427636e4ef6f9ae2cd587250d80a2cb98b271281bb2b53f332d7dea47a"
     },
     {
       "path": "skills/lean-verify/scripts/verify_lean_project.py",
-      "sha256": "ccbdb79a8264a103006768636a5bb8a501c4bc4420eab0c783f08fbe5212592d"
+      "sha256": "5b65abbc75f6fb9d4b72ef1fd0f2551cd083f9a9318fd4c78ac2f29e79907155"
     },
     {
       "path": "skills/manage-math-research-program/assets/blueprint-accepted-knowledge/blueprint.json",
@@ -353,7 +553,7 @@
     },
     {
       "path": "skills/manage-math-research-program/references/changelog.md",
-      "sha256": "4d2a2bf2cb0b97105a968b0ac125fb6af87b748bef71cbb04e99f4b321367169"
+      "sha256": "af206a55e2198ccbe19d613869124c452e600b45c5bdac5f208038abb4819b80"
     },
     {
       "path": "skills/manage-math-research-program/references/literature-and-paper-analysis.md",
@@ -361,15 +561,31 @@
     },
     {
       "path": "skills/manage-math-research-program/scripts/init_project.py",
-      "sha256": "30d731525e163ebce39d22885c09238dbd2a33fc1116ece452d06a23b1eb6cc0"
+      "sha256": "a585609db7a32b83aae803701f25390c07db802600cce31ed165784d03d0ddc6"
+    },
+    {
+      "path": "skills/math-research-workflow/assets/handoff/brief.json",
+      "sha256": "c38c7c3aa1657438e8a31277edde0eec4f9f2a6a5fe535695a6f71208635ce3c"
+    },
+    {
+      "path": "skills/math-research-workflow/assets/handoff/example.py",
+      "sha256": "3e494af137415c4fddb352ee48f2b11669f7767cbb4880408729f206bec4bcfb"
+    },
+    {
+      "path": "skills/math-research-workflow/assets/handoff/solved.json",
+      "sha256": "9b5439b35fbbce8fb0fe75f368613d151c06823948615c9cc02e8a7bd3609c46"
+    },
+    {
+      "path": "skills/math-research-workflow/scripts/deliver.py",
+      "sha256": "caa15f16ca49a48697d39cf221a8d37f4a7faaaa5e0004a83d7d73a3667f5de6"
     }
   ],
-  "upstreamCommit": "72a1cc17ce98f3d3fd3b001d7b25d442ba2d3803",
-  "upstreamLockSha256": "8f1ed8209d33c4b5aede2237a71820bf9a861810ca8b1a2e6ce5a9314b05db70",
+  "upstreamCommit": "091dce5122f5f5744ca5c34e8e9d2b9bd667d2d8",
+  "upstreamLockSha256": "75744307f154da040f33b672e12fccb377d5f4feb8a0ae33a47275623a0eefd9",
   "manifestMembers": [
     {
       "path": "skills/manage-math-research-program/SKILL.md",
-      "sha256": "ac93dd1aaf66e19d2f44fa5f3558a5a02fbba861b4b113166dc19dcb2def75e0"
+      "sha256": "3a98685544688e0f0576ee51f469fd43863c1ad5abf92b8e6915ff70712c87bc"
     },
     {
       "path": "skills/manage-math-research-program/assets/blueprint-accepted-knowledge/.blueprint/config.json",
@@ -485,7 +701,7 @@
     },
     {
       "path": "skills/manage-math-research-program/assets/research-map.template.md",
-      "sha256": "20d94794d2353740d19458ea85383508364b252b5dba15eed29a24a05edc4c3c"
+      "sha256": "ab3d46eeb6cb0ef930507a11036cabd69bce48cb97e28acfe90555f003bd070f"
     },
     {
       "path": "skills/manage-math-research-program/assets/run-manifest.template.json",
@@ -529,7 +745,7 @@
     },
     {
       "path": "skills/manage-math-research-program/references/changelog.md",
-      "sha256": "4d2a2bf2cb0b97105a968b0ac125fb6af87b748bef71cbb04e99f4b321367169"
+      "sha256": "af206a55e2198ccbe19d613869124c452e600b45c5bdac5f208038abb4819b80"
     },
     {
       "path": "skills/manage-math-research-program/references/delegation-and-ingestion.md",
@@ -564,8 +780,16 @@
       "sha256": "9f61c120ca69f4c30b719bc1be84b2447a46b636e1eec6b2b9fd1535a8d00051"
     },
     {
+      "path": "skills/manage-math-research-program/references/task-context.md",
+      "sha256": "8c2ecf35a0adb348f153efeb89ad84e49267ac71a2ad3f03db99d1f3ea0b52c5"
+    },
+    {
       "path": "skills/manage-math-research-program/references/tool-library-spec.md",
       "sha256": "e4a035f57e40083d366dbf9f80bff98076a04aac426f63a7d9c9bf4c3477eb96"
+    },
+    {
+      "path": "skills/manage-math-research-program/references/v2-corrections.md",
+      "sha256": "a6ca1355fe54639a3a0adc827bea2225c95d0cbcc8aab808f4503d92374c422a"
     },
     {
       "path": "skills/manage-math-research-program/references/v2-library-implementation-notes.md",
@@ -573,11 +797,15 @@
     },
     {
       "path": "skills/manage-math-research-program/references/v2-library.md",
-      "sha256": "f05eeee583556460ec222a836124d85502d760963206e1345214a5cc7ff39e85"
+      "sha256": "134253bb5cc261f746758d271cf496f92694c392713428c172be114c377c4072"
+    },
+    {
+      "path": "skills/manage-math-research-program/references/v2-review.md",
+      "sha256": "95d475a330eb374cf2f7cc5f4042cdef9e00b326dbfb3dc8bf6d228da535ceb4"
     },
     {
       "path": "skills/manage-math-research-program/runtime/blueprintctl.py",
-      "sha256": "dc5b680dff646e45504a2f7d2974374ef46bd6e141e9c27e71314a8a8ea79156"
+      "sha256": "d86dd2e2fd28447ddad4351f2f5c98ee64b8551aa31b10ecd82d1d423e471ce6"
     },
     {
       "path": "skills/manage-math-research-program/scripts/index_lean_lemmas.py",
@@ -585,19 +813,31 @@
     },
     {
       "path": "skills/manage-math-research-program/scripts/init_project.py",
-      "sha256": "30d731525e163ebce39d22885c09238dbd2a33fc1116ece452d06a23b1eb6cc0"
+      "sha256": "a585609db7a32b83aae803701f25390c07db802600cce31ed165784d03d0ddc6"
     },
     {
       "path": "skills/manage-math-research-program/scripts/manage_tool_lifecycle.py",
       "sha256": "172149cff5a378b3b4c1059a039ba9992a3fd0f1ba08ff8585154464cc2aa2e3"
     },
     {
+      "path": "skills/manage-math-research-program/scripts/research_context.py",
+      "sha256": "ffb50ca7243fde1ef8ea53c15bc741a91a5e97448bc24c81b889191246ff70cd"
+    },
+    {
+      "path": "skills/manage-math-research-program/scripts/research_corrections.py",
+      "sha256": "733f1af881a147c5dff61408831ae844c6e4c414f4fa7399ab627393611bbd32"
+    },
+    {
       "path": "skills/manage-math-research-program/scripts/research_experience.py",
-      "sha256": "47001d9b809c7892e692a75ea0efb8d4659059106515c9bcdcef1e03410a2764"
+      "sha256": "aa156bb93da8ac47cae35c3cf93d6349a562c65e6c8a20188e907bc9db11c6bd"
     },
     {
       "path": "skills/manage-math-research-program/scripts/research_library.py",
-      "sha256": "45342a9b6000e68ad5fbd4f1795a06c151769c61053e7e9461b03d3357585a35"
+      "sha256": "f4941d4a7fd085d1570d19084e5a4f9f48eafdb285e325286a6650564f88b775"
+    },
+    {
+      "path": "skills/manage-math-research-program/scripts/research_review.py",
+      "sha256": "15bd6e7870c62585af0a5bd32c192608ab070ba9926cf9dda3118962c0a0d412"
     },
     {
       "path": "skills/manage-math-research-program/scripts/scaffold_result.py",
@@ -612,20 +852,36 @@
       "sha256": "5babb0b13d569599f5b0290a382d687b681310b8e22e1edd629b05cbf21e5b69"
     },
     {
+      "path": "skills/manage-math-research-program/scripts/tests/test_research_context.py",
+      "sha256": "2ef59e276607e90749a2179f0d38feda0a63357ef9a61aefcb01a43a512005b8"
+    },
+    {
+      "path": "skills/manage-math-research-program/scripts/tests/test_research_corrections.py",
+      "sha256": "73fd740de70b1cb82995c52b21f276fac69222f07049e6e40bfd780fdce8f65c"
+    },
+    {
       "path": "skills/manage-math-research-program/scripts/tests/test_research_experience.py",
       "sha256": "0183a24a916ffd97825f33cb832e2fb6b77fa29c16bb279904845cab2dfd34c4"
     },
     {
       "path": "skills/manage-math-research-program/scripts/tests/test_research_library_v2.py",
-      "sha256": "c365801e8b2fc300476a3b920cffc2fd32ed6c3a35ce2347f1ca52e109b82edf"
+      "sha256": "cefdc9e2bae2ad1885755a52e22f5d05f59419c44f54742550572a1b8a2139a8"
+    },
+    {
+      "path": "skills/manage-math-research-program/scripts/tests/test_research_review.py",
+      "sha256": "b3834bfd858d04a0356d9cd69ab779748410724044a13eaa8f8a5883ab78615b"
     },
     {
       "path": "skills/manage-math-research-program/scripts/update_research_map.py",
-      "sha256": "5c53d3acdfc30634507ba214555075a38f96997ff4368954ce1762438191acc4"
+      "sha256": "44861ebe1935f18efd99c58e41017fd38c7e4f110c68caa5a741b8a88a90eaa2"
     },
     {
       "path": "skills/manage-math-research-program/scripts/validate_project.py",
       "sha256": "545f0ef4b7bb1a97f0673f0b382a41e4058e5001a547d91861f67163a6ee7940"
+    },
+    {
+      "path": "skills/manage-math-research-program/upstream-plugin.json",
+      "sha256": "623c3002caf2318a6e55f43b7e014a7a0baafb5c931e75193f7904ffffbe7d80"
     }
   ]
 }

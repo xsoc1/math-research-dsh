@@ -7,9 +7,11 @@
 单向适配为四个可独立使用的 skill, 帮助研究者阅读文献, 积累可批注的工具与经验,
 续接研究任务, 并在需要时使用 Lean 验证.
 
-当前版本为 **2.0.5**, 同步自父仓库已发布 main 提交
-[`72a1cc17`](https://github.com/xsoc1/rigorous-open-math-research/commit/72a1cc17ce98f3d3fd3b001d7b25d442ba2d3803).
+当前版本为 **2.1.0**, 同步自父仓库已发布 main 提交
+[`091dce51`](https://github.com/xsoc1/rigorous-open-math-research/commit/091dce5122f5f5744ca5c34e8e9d2b9bd667d2d8).
 [upstream.lock.json](upstream.lock.json) 记录完整父提交和包内文件哈希.
+
+2.1.0 新增本地开题、研究交付和[正式提交核验](skills/lean-verify/references/v2-submission.md). 研究稿可保留缺口. 正式提交每项结论须有 Lean 定理, 仅外部已有确认且没有可调用库证明的引用可作为具名公理. 盲读与整稿复核使用两个独立代理. 如当前宿主不能提供受支持的真实派发和完成记录, 保留研究稿, 不生成通过回执.
 
 ## 选择入口
 
@@ -55,7 +57,7 @@ Profile 验收与商城仍受权限策略阻断的状态见
 2.0.5 补齐 DSH STORE #1185 的[逐项审查材料](docs/dsh-store-resource-review.md):
 按商城当前扫描器重放, 将此前摘要未完整显示的 CSV 与两份 TeX 模板纳入 JSON 清单和漂移校验.
 清单覆盖重放发现的八个未扫描文件, 并保留此前已说明的 Mermaid 资源.
-原研究资源和运行能力保持不变; 受审准入由商城复核.
+2.1.0 另补五份 TeX 片段和一份 CSV 的使用边界, 逐项核对十五份资源. 作者核验不代表商城准入.
 
 **本地开发与 junction 安装**:
 
@@ -119,7 +121,7 @@ python scripts/dsh-resource-review.py
 
 | 范围 | 根测试文件 |
 | --- | --- |
-| DSH 适配与打包 | `test_sync_from_parent.py`, `test_store_packaging.py`, `test_store_resource_review.py`, `test_store_disposable_profile.py`, `smoke_doctor.py`, `smoke_dsh_run.py`, `smoke_context_audit.py`, `smoke_version_bump.py` |
+| DSH 适配与打包 | `test_project_start.py`, `test_delivery.py`, `test_sync_from_parent.py`, `test_store_packaging.py`, `test_store_resource_review.py`, `test_store_disposable_profile.py`, `smoke_doctor.py`, `smoke_dsh_run.py`, `smoke_context_audit.py`, `smoke_version_bump.py` |
 | 2.0 续接 | `test_research_state.py`, `smoke_recovery_status.py` |
 | 文献与观测 | `smoke_research_library.py`, `smoke_performance_metrics.py`, `smoke_skill_sources.py` |
 | Blueprint 与 Git | `smoke_blueprint_gateway.py`, `smoke_sync_remotes.py` |

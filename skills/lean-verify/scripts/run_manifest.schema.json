@@ -88,6 +88,92 @@
 					"pattern": "^[a-f0-9]{64}$"
 				}
 			}
+		},
+		"scoped_type_view": {
+			"type": "object",
+			"required": [
+				"encoding",
+				"declaration",
+				"universes",
+				"root",
+				"nodes",
+				"type_expression",
+				"all_nodes_reconstructed",
+				"root_structurally_equal",
+				"original_transport_equal",
+				"atomic_ppExpr_calls",
+				"compound_ppExpr_calls"
+			],
+			"additionalProperties": false,
+			"properties": {
+				"encoding": {
+					"const": "lean-kernel-scope-dag-v1"
+				},
+				"declaration": {
+					"type": "string",
+					"minLength": 1
+				},
+				"universes": {
+					"type": "array",
+					"items": {
+						"type": "string",
+						"minLength": 1
+					},
+					"uniqueItems": true
+				},
+				"root": {
+					"type": "integer",
+					"minimum": 0
+				},
+				"nodes": {
+					"type": "array",
+					"minItems": 1,
+					"items": {
+						"type": "object",
+						"required": [
+							"constructor",
+							"scope",
+							"atomic_pp_all"
+						],
+						"additionalProperties": false,
+						"properties": {
+							"constructor": {
+								"type": "array",
+								"minItems": 2
+							},
+							"scope": {
+								"type": "string",
+								"minLength": 1
+							},
+							"atomic_pp_all": {
+								"type": [
+									"string",
+									"null"
+								]
+							}
+						}
+					}
+				},
+				"type_expression": {
+					"type": "object"
+				},
+				"all_nodes_reconstructed": {
+					"const": true
+				},
+				"root_structurally_equal": {
+					"const": true
+				},
+				"original_transport_equal": {
+					"const": true
+				},
+				"atomic_ppExpr_calls": {
+					"type": "integer",
+					"minimum": 0
+				},
+				"compound_ppExpr_calls": {
+					"const": 0
+				}
+			}
 		}
 	},
 	"type": "object",
@@ -554,8 +640,66 @@
 									},
 									"module_inventory_scope": {
 										"const": "loaded_environment"
+									},
+									"type_representation": {
+										"enum": [
+											"flat-pp-all",
+											"lean-kernel-scope-dag-v1"
+										]
+									},
+									"type_view": {
+										"$ref": "#/$defs/scoped_type_view"
+									},
+									"type_representation_sha256": {
+										"$ref": "#/$defs/sha256"
 									}
-								}
+								},
+								"allOf": [
+									{
+										"if": {
+											"required": [
+												"type_representation"
+											],
+											"properties": {
+												"type_representation": {
+													"const": "lean-kernel-scope-dag-v1"
+												}
+											}
+										},
+										"then": {
+											"required": [
+												"type_view",
+												"type_representation_sha256"
+											]
+										}
+									},
+									{
+										"if": {
+											"anyOf": [
+												{
+													"required": [
+														"type_view"
+													]
+												},
+												{
+													"required": [
+														"type_representation_sha256"
+													]
+												}
+											]
+										},
+										"then": {
+											"required": [
+												"type_representation"
+											],
+											"properties": {
+												"type_representation": {
+													"const": "lean-kernel-scope-dag-v1"
+												}
+											}
+										}
+									}
+								]
 							}
 						}
 					]
@@ -677,7 +821,18 @@
 					"additionalProperties": false
 				},
 				"contract": {
-					"type": "object"
+					"type": "object",
+					"properties": {
+						"type_representation": {
+							"enum": [
+								"flat-pp-all",
+								"lean-kernel-scope-dag-v1"
+							]
+						},
+						"type_representation_sha256": {
+							"$ref": "#/$defs/sha256"
+						}
+					}
 				},
 				"contract_sha256": {
 					"type": "string",
@@ -973,6 +1128,99 @@
 							},
 							"changed_tools": {
 								"maxItems": 0
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"if": {
+				"required": [
+					"target"
+				],
+				"properties": {
+					"target": {
+						"type": "object",
+						"required": [
+							"status",
+							"type_representation"
+						],
+						"properties": {
+							"status": {
+								"const": "checked"
+							},
+							"type_representation": {
+								"const": "lean-kernel-scope-dag-v1"
+							}
+						}
+					}
+				}
+			},
+			"then": {
+				"properties": {
+					"evidence": {
+						"properties": {
+							"contract": {
+								"required": [
+									"type_representation"
+								],
+								"properties": {
+									"type_representation": {
+										"const": "lean-kernel-scope-dag-v1"
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"if": {
+				"required": [
+					"target",
+					"evidence"
+				],
+				"properties": {
+					"target": {
+						"type": "object",
+						"required": [
+							"status"
+						],
+						"properties": {
+							"status": {
+								"const": "checked"
+							}
+						}
+					},
+					"evidence": {
+						"properties": {
+							"contract": {
+								"required": [
+									"type_representation"
+								],
+								"properties": {
+									"type_representation": {
+										"const": "lean-kernel-scope-dag-v1"
+									}
+								}
+							}
+						}
+					}
+				}
+			},
+			"then": {
+				"properties": {
+					"target": {
+						"required": [
+							"type_representation",
+							"type_view",
+							"type_representation_sha256"
+						],
+						"properties": {
+							"type_representation": {
+								"const": "lean-kernel-scope-dag-v1"
 							}
 						}
 					}

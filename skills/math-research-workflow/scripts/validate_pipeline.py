@@ -42,8 +42,11 @@ def main():
 				Warnings.append(dict(job_id=Job["job_id"], reason="declared inputs differed at an observed execution boundary"))
 			if(Job.get("recovery_error_log")):
 				Warnings.append(dict(job_id=Job["job_id"], reason="supervisor persistence or monitoring requires reconciliation", log=Job["recovery_error_log"]))
-			if(Job.get("observed_state") == "UNKNOWN"):
-				Warnings.append(dict(job_id=Job["job_id"], reason="original process requires reconciliation"))
+			Observed = Job.get("observed_state", Job["state"])
+			if(Observed in ("UNKNOWN", "RUNNING_UNSUPERVISED")):
+				Reason = ("reconcile the original provider request before resubmitting"
+					if Job["kind"] == "external" else "original process requires reconciliation")
+				Warnings.append(dict(job_id=Job["job_id"], state=Observed, reason=Reason))
 		if(Args.check_git):
 			Git = subprocess.run(["git", "status", "--porcelain", "--", str(Root)], cwd=Project,
 				capture_output=True, text=True, timeout=30)

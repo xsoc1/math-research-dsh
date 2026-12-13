@@ -4,7 +4,8 @@
 The research map is a living, survey-style document (`research_map.md`) that
 collects every route/method tried, intermediate results, unexpected findings,
 failures and their reasons, tools, open directions, an avoid list, and human /
-other-agent contributions. It is updated continuously at stage boundaries.
+other-agent contributions. This append helper is for the original sectioned
+map; edit free-form diagrams and their keyed explanations together by hand.
 
 Usage:
   py -3 scripts/update_research_map.py --project <root>
@@ -20,6 +21,7 @@ from __future__ import annotations
 import argparse
 import datetime
 import pathlib
+import re
 import sys
 
 TEMPLATE_NAME = "research-map.template.md"
@@ -65,10 +67,31 @@ def insert_after_section(text: str, heading: str, lines: list[str]) -> str:
     return head + marker + new_tail
 
 
+def insert_route(Text: str, Route: str) -> str:
+	# Keep the header and separator adjacent. Preserve the original CLI's
+	# free-form evidence cell, including Markdown links and escaped pipes.
+	Heading = "Routes and methods tried"
+	Header = "| Route / method | Who | Status | Outcome / evidence |\n| --- | --- | --- | --- |"
+	Row = f"| {Route} |"
+	Lines = Text.splitlines(keepends=True)
+	for Start, Line in enumerate(Lines):
+		if(not (Line.startswith("## ") and Line.strip().endswith(Heading))):
+			continue
+		End = Start + 1
+		while(End < len(Lines) and not Lines[End].startswith("## ")):
+			if(re.fullmatch(r"\|(?:\s*:?-+:?\s*\|){4}", Lines[End].strip())):
+				End += 1
+				while(End < len(Lines) and Lines[End].lstrip().startswith("|")):
+					End += 1
+				return "".join(Lines[:End]).rstrip("\n") + "\n" + Row + "\n" + "".join(Lines[End:])
+			End += 1
+		break
+	return insert_after_section(Text, Heading, ["", Header, Row, ""])
+
+
 def apply_updates(args: argparse.Namespace, text: str) -> str:
     if args.route:
-        # format: key|who|status|evidence
-        text = insert_after_section(text, "Routes and methods tried", [f"| {args.route} |"])
+        text = insert_route(text, args.route)
     if args.finding:
         text = insert_after_section(text, "Intermediate results and unexpected findings", [f"- {args.finding}"])
     if args.failure:
@@ -81,16 +104,11 @@ def apply_updates(args: argparse.Namespace, text: str) -> str:
 
 
 def stamp(text: str, now: str) -> str:
-    if text.startswith("# Research map:"):
-        # insert/refresh the Last updated line right after the H1.
-        head, sep, tail = text.partition("\n")
-        lines = [head, f"\nLast updated: {now}\n"]
-        for ln in tail.split("\n"):
-            if ln.startswith("Last updated:"):
-                continue
-            lines.append(ln)
-        return "\n".join(lines)
-    return text
+	if(not text.startswith("# Research map:")):
+		return text
+	head, _, tail = text.partition("\n")
+	tail = re.sub(r"\A\n*(?:Last updated:[^\n]*\n+)?", "", tail)
+	return f"{head}\n\nLast updated: {now}\n\n{tail}"
 
 
 def main() -> int:

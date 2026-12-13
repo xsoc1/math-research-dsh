@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from lean_feedback import FeedbackSession, LeanLsp, ProtocolFailure
 from lean_evidence import payload_digest, recheck_manifest
 from lean_routes import evaluate_routes
-from lean_runtime import LeanRuntime, hash_json, sha256_file, tool_path, write_json
+from lean_runtime import LeanRuntime, full_output, hash_json, sha256_file, tool_path, write_json
 from verify_lean_project import make_parser, verify_project
 
 LEAN = os.environ.get("LEAN_VERIFY_REAL_LEAN")
@@ -79,6 +79,102 @@ class RealLeanControls(unittest.TestCase):
 		Result = Runtime.execute(["-R", tool_path(SourceRoot, Runtime.Command), "-o", tool_path(Output, Runtime.Command), tool_path(Source, Runtime.Command)], 45, [Output.parent])
 		self.assertEqual(Result["status"], "passed", Result)
 		self.Results.append({"test": self.id(), "fixture_compile": Result})
+
+	def test_dependency_header_keeps_order_prelude_and_quoted_components(self):
+		# Lean 4.31 HeaderSyntax.imports inserts both ordinary and meta Init
+		# unless prelude is explicit. Keep both, plus all source imports in order.
+		Implicit = [("Init", ["Init"]), ("Init", ["Init"])]
+		Cases = (
+			("theorem target : True := trivial\n", Implicit),
+			(
+				"import Init\nimport Lean.«A.B»\nimport Init\n",
+				Implicit + [("Init", ["Init"]), ("Lean.«A.B»", ["Lean", "A.B"]), ("Init", ["Init"])],
+			),
+			(
+				"module\nprelude\npublic import Lean.Parser\nmeta import Lean.Elab.Import\nimport all Lean.Data.Json\n",
+				[
+					("Lean.Parser", ["Lean", "Parser"]),
+					("Lean.Elab.Import", ["Lean", "Elab", "Import"]),
+					("Lean.Data.Json", ["Lean", "Data", "Json"]),
+				],
+			),
+		)
+		for Source, Expected in Cases:
+			with self.subTest(Source=Source):
+				Root = self.project(Source)
+				Work = Root.parent / "header"
+				Work.mkdir()
+				Runtime = LeanRuntime(Root, Work / "logs", LEAN, LAKE, True)
+				Runtime.Command[1:1] = ["-j1"]
+				Result = Runtime.source_dependencies(Root / "Target.lean", Work, 60)
+				self.assertEqual((Result["status"], Result["exit_code"]), ("passed", 0), Result)
+				self.assertEqual(json.loads(full_output(Result)), [
+					{"module": Module, "components": Parts} for Module, Parts in Expected
+				])
+
+	def test_dependency_header_rejects_invalid_modifier_without_module(self):
+		Root = self.project("public import Lean.Parser\n")
+		Work = Root.parent / "header"
+		Work.mkdir()
+		Runtime = LeanRuntime(Root, Work / "logs", LEAN, LAKE, True)
+		Runtime.Command[1:1] = ["-j1"]
+		Result = Runtime.source_dependencies(Root / "Target.lean", Work, 60)
+		self.assertEqual(Result["status"], "failed", Result)
+		self.assertNotEqual(Result["exit_code"], 0)
+		self.assertIn("Lean import header parse failed", full_output(Result, "stderr"))
+
+	def test_complete_scoped_type_exact_polymorphic_target(self):
+		Root = self.project("universe u\ntheorem target {A : Type u} (x : A) : x = x := rfl\n")
+		Manifest, _ = self.verify(Root, "∀ {A : Type u}, ∀ x : A, x = x", ["--universes", "u", "--type-representation", "lean-kernel-scope-dag-v1"])
+		self.assert_closed(Manifest)
+		Target = Manifest["target"]
+		self.assertEqual(Target["type_representation"], "lean-kernel-scope-dag-v1")
+		self.assertEqual(Target["type_view"]["type_expression"], Target["type_expression"])
+		self.assertEqual(Target["type_view"]["compound_ppExpr_calls"], 0)
+		self.assertTrue(Target["universes"])
+		self.assertTrue(Target["actual_type"].startswith("lean-kernel-scope-dag-v1\n"))
+		self.assertNotEqual(Target["type_representation_sha256"], Target["type_sha256"])
+
+	def test_complete_scoped_type_retains_proof_valued_statement_arguments(self):
+		Root = self.project("theorem target : (True.intro : True) = True.intro := rfl\n")
+		Manifest, _ = self.verify(Root, "(True.intro : True) = True.intro", ["--type-representation", "lean-kernel-scope-dag-v1"])
+		self.assert_closed(Manifest)
+		Constants = {Row["constructor"][1] for Row in Manifest["target"]["type_view"]["nodes"] if Row["constructor"][0] == "const"}
+		self.assertIn("True.intro", Constants)
+		self.assertEqual(Manifest["target"]["comparison"]["status"], "matched")
+
+	def test_complete_scoped_type_does_not_bypass_expected_type_comparison(self):
+		Root = self.project("theorem target (h : False) : True := True.intro\n")
+		Manifest, _ = self.verify(Root, "True", ["--type-representation", "lean-kernel-scope-dag-v1"])
+		self.assertFalse(Manifest["exact_root_passed"])
+		self.assertEqual(Manifest["target"]["comparison"]["status"], "mismatched")
+		self.assertEqual(Manifest["root_closure"]["status"], "target_mismatch")
+
+	def test_complete_scoped_type_does_not_bypass_transitive_axioms(self):
+		Root = self.project("axiom extra : False\ndef hidden : False := extra\ntheorem target : True := False.elim hidden\n")
+		Manifest, _ = self.verify(Root, "True", ["--type-representation", "lean-kernel-scope-dag-v1"])
+		self.assertFalse(Manifest["exact_root_passed"])
+		self.assertIn("extra", Manifest["target"]["unexpected_axioms"])
+		self.assertEqual(Manifest["root_closure"]["status"], "open")
+
+	def test_complete_scoped_evidence_reconstructs_rows_instead_of_trusting_native_flags(self):
+		Root = self.project("theorem target : True := True.intro\n")
+		Manifest, _ = self.verify(Root, "True", ["--type-representation", "lean-kernel-scope-dag-v1"])
+		self.assert_closed(Manifest)
+		Forged = copy.deepcopy(Manifest)
+		View = Forged["target"]["type_view"]
+		self.assertTrue(View["all_nodes_reconstructed"] and View["root_structurally_equal"] and View["original_transport_equal"])
+		Node = next(Row for Row in View["nodes"] if Row["constructor"][0] == "const")
+		Node["constructor"][1] = "False"
+		Node["atomic_pp_all"] = "False"
+		Forged["target"]["actual_type"] = View["encoding"] + "\nuniverses " + json.dumps(View["universes"]) + "\nroot " + str(View["root"]) + "\n" + "".join("@" + str(Index) + " := " + json.dumps(Row, ensure_ascii=False, separators=(",", ":")) + "\n" for Index, Row in enumerate(View["nodes"]))
+		Forged["report_sha256"] = payload_digest(Forged)
+		ForgedPath = Root.parent / "forged-scoped-row.json"
+		write_json(ForgedPath, Forged)
+		Check = recheck_manifest(ForgedPath)
+		self.assertFalse(Check["exact_root_passed"])
+		self.assertTrue(any("scoped readable IR" in Reason for Reason in Check["reasons"]), Check)
+		self.Results.append({"test": self.id(), "forged_scoped_row": str(ForgedPath), "actual_refusal": Check})
 
 	def test_expected_only_external_definition_freshness(self):
 		Root = self.project('import ExpectedOnly\ntheorem target : True := True.intro\n')

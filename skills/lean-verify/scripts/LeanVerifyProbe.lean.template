@@ -7,20 +7,58 @@ namespace LeanVerifyV2
 def names_json (Names : Array Name) : Json :=
 	toJson (Names.qsort Name.lt |>.map Name.toString)
 
-partial def expr_json (Term : Expr) : Json :=
-	match Term with
-	| .bvar Index => toJson ("bvar", Index)
-	| .fvar Id => toJson ("fvar", Id.name.toString)
-	| .mvar Id => toJson ("mvar", Id.name.toString)
-	| .sort Level => toJson ("sort", reprStr Level)
-	| .const Name Levels => toJson ("const", Name.toString, Levels.map reprStr)
-	| .app Function Argument => Json.arr #[toJson "app", expr_json Function, expr_json Argument]
-	| .lam _ TermType Body Binder => Json.arr #[toJson "lam", toJson (reprStr Binder), expr_json TermType, expr_json Body]
-	| .forallE _ TermType Body Binder => Json.arr #[toJson "forall", toJson (reprStr Binder), expr_json TermType, expr_json Body]
-	| .letE _ TermType Value Body NonDependent => Json.arr #[toJson "let", expr_json TermType, expr_json Value, expr_json Body, toJson NonDependent]
-	| .lit Literal => toJson ("literal", reprStr Literal)
-	| .mdata _ Body => expr_json Body
-	| .proj Name Index Body => Json.arr #[toJson "projection", toJson Name.toString, toJson Index, expr_json Body]
+structure ExprDag where
+	Memo : ExprStructMap Nat := {}
+	Keys : Std.HashMap String Nat := {}
+	Nodes : Array Json := #[]
+
+partial def expr_id (Term : Expr) : StateM ExprDag Nat := do
+	if let some Index := (← get).Memo[(⟨Term⟩ : ExprStructEq)]? then
+		return Index
+	let Node ← match Term with
+		| .bvar Index => pure <| toJson ("bvar", Index)
+		| .fvar Id => pure <| toJson ("fvar", Id.name.toString)
+		| .mvar Id => pure <| toJson ("mvar", Id.name.toString)
+		| .sort Level => pure <| toJson ("sort", reprStr Level)
+		| .const Name Levels => pure <| toJson ("const", Name.toString, Levels.map reprStr)
+		| .app Function Argument => do
+			let FunctionIndex ← expr_id Function
+			let ArgumentIndex ← expr_id Argument
+			pure <| Json.arr #[toJson "app", toJson FunctionIndex, toJson ArgumentIndex]
+		| .lam _ TermType Body Binder => do
+			let TypeIndex ← expr_id TermType
+			let BodyIndex ← expr_id Body
+			pure <| Json.arr #[toJson "lam", toJson (reprStr Binder), toJson TypeIndex, toJson BodyIndex]
+		| .forallE _ TermType Body Binder => do
+			let TypeIndex ← expr_id TermType
+			let BodyIndex ← expr_id Body
+			pure <| Json.arr #[toJson "forall", toJson (reprStr Binder), toJson TypeIndex, toJson BodyIndex]
+		| .letE _ TermType Value Body NonDependent => do
+			let TypeIndex ← expr_id TermType
+			let ValueIndex ← expr_id Value
+			let BodyIndex ← expr_id Body
+			pure <| Json.arr #[toJson "let", toJson TypeIndex, toJson ValueIndex, toJson BodyIndex, toJson NonDependent]
+		| .lit Literal => pure <| toJson ("literal", reprStr Literal)
+		| .proj Name Index Body => do
+			let BodyIndex ← expr_id Body
+			pure <| Json.arr #[toJson "projection", toJson Name.toString, toJson Index, toJson BodyIndex]
+		| .mdata _ Body => do
+			let BodyIndex ← expr_id Body
+			pure <| Json.arr #[toJson "mdata", toJson BodyIndex]
+	let State ← get
+	let Key := Node.compress
+	if let some Index := State.Keys[Key]? then
+		modify fun Current => { Current with Memo := Current.Memo.insert ⟨Term⟩ Index }
+		return Index
+	let Index := State.Nodes.size
+	modify fun Current => { Current with Memo := State.Memo.insert ⟨Term⟩ Index, Keys := State.Keys.insert Key Index, Nodes := State.Nodes.push Node }
+	return Index
+
+def expr_json (Term : Expr) : Json := Id.run do
+	let Result := (expr_id Term).run {}
+	return Json.mkObj [("encoding", toJson "lean-expr-dag-v2"),
+		("root", toJson Result.1), ("nodes", Json.arr Result.2.Nodes)]
+
 
 def kind_name (Info : ConstantInfo) : String :=
 	match Info with
@@ -96,16 +134,228 @@ def modules_for_names (Environment : Environment) (Names : NameSet) : NameSet :=
 				Modules := Modules.insert ModuleName
 	return Modules
 
-def inspect_declaration (ActualName : Name) (ExpectedName : Option Name) : CommandElabM Json := do
+structure CompleteTypeNodes where
+	Counts : ExprStructMap Nat := {}
+	Terms : Array Expr := #[]
+
+partial def collect_complete_type_nodes (Term : Expr) : StateM CompleteTypeNodes Unit := do
+	if let some Count := (← get).Counts[(⟨Term⟩ : ExprStructEq)]? then
+		modify fun Current => { Current with Counts := Current.Counts.insert ⟨Term⟩ (Count + 1) }
+		return
+	modify fun Current => { Current with Counts := Current.Counts.insert ⟨Term⟩ 1 }
+	match Term with
+		| .app Function Argument => collect_complete_type_nodes Function *> collect_complete_type_nodes Argument
+		| .lam _ Domain Body _ | .forallE _ Domain Body _ =>
+			collect_complete_type_nodes Domain *> collect_complete_type_nodes Body
+		| .letE _ Domain Value Body _ =>
+			collect_complete_type_nodes Domain *> collect_complete_type_nodes Value *> collect_complete_type_nodes Body
+		| .proj _ _ Body | .mdata _ Body => collect_complete_type_nodes Body
+		| _ => pure ()
+	modify fun Current => { Current with Terms := Current.Terms.push Term }
+
+inductive TypeChunk where
+	| bvar (Index : Nat)
+	| sort (Value : Level)
+	| const (ConstName : Name) (Levels : List Level)
+	| app (Function Argument : Nat)
+	| lam (BinderName : Name) (Binder : BinderInfo) (Domain Body : Nat)
+	| forallE (BinderName : Name) (Binder : BinderInfo) (Domain Body : Nat)
+	| letE (BinderName : Name) (Domain Value Body : Nat) (NonDependent : Bool)
+	| lit (Value : Lean.Literal)
+	| proj (StructName : Name) (Field Body : Nat)
+
+partial def declared_level (Value : Level) (Declared : List Name) : Bool :=
+	match Value with
+	| .zero => true
+	| .param Param => Declared.contains Param
+	| .mvar _ => false
+	| .succ Inner => declared_level Inner Declared
+	| .max Left Right | .imax Left Right =>
+		declared_level Left Declared && declared_level Right Declared
+
+def same_expr_struct (Left Right : Expr) : Bool :=
+	let Single : ExprStructMap Unit := ({} : ExprStructMap Unit).insert ⟨Left⟩ ()
+	Single[(⟨Right⟩ : ExprStructEq)]?.isSome
+
+def child_id (Ids : ExprStructMap Nat) (Term : Expr) (Before : Nat) : MetaM Nat := do
+	let some Index := Ids[(⟨Term⟩ : ExprStructEq)]?
+		| throwError "complete chunk child is absent"
+	unless Index < Before do
+		throwError "complete chunk child does not precede parent"
+	return Index
+
+def decoded_child (Decoded : Array Expr) (Index : Nat) : MetaM Expr := do
+	let some Term := Decoded[Index]?
+		| throwError "complete chunk decoded child is absent"
+	return Term
+
+def make_chunk (Term : Expr) (Ids : ExprStructMap Nat) (Index : Nat)
+		(Declared : List Name) : MetaM TypeChunk := do
+	match Term with
+	| .bvar Bound => return .bvar Bound
+	| .sort Value =>
+		unless declared_level Value Declared do throwError "undeclared or metavariable universe in chunk"
+		return .sort Value
+	| .const ConstName Levels =>
+		unless Levels.all (fun Value => declared_level Value Declared) do
+			throwError "undeclared or metavariable constant universe in chunk"
+		return .const ConstName Levels
+	| .app Function Argument =>
+		return .app (← child_id Ids Function Index) (← child_id Ids Argument Index)
+	| .lam BinderName Domain Body Binder =>
+		return .lam BinderName Binder (← child_id Ids Domain Index) (← child_id Ids Body Index)
+	| .forallE BinderName Domain Body Binder =>
+		return .forallE BinderName Binder (← child_id Ids Domain Index) (← child_id Ids Body Index)
+	| .letE BinderName Domain Value Body NonDependent =>
+		return .letE BinderName (← child_id Ids Domain Index) (← child_id Ids Value Index)
+			(← child_id Ids Body Index) NonDependent
+	| .lit Value => return .lit Value
+	| .proj StructName Field Body => return .proj StructName Field (← child_id Ids Body Index)
+	| .fvar _ => throwError "free variable in complete closed-type chunks"
+	| .mvar _ => throwError "expression metavariable in complete closed-type chunks"
+	| .mdata _ _ => throwError "metadata needs a new explicit encoding; complete chunks refuse omission"
+
+def decode_chunk (Node : TypeChunk) (Decoded : Array Expr) : MetaM Expr := do
+	match Node with
+	| .bvar Bound => return .bvar Bound
+	| .sort Value => return .sort Value
+	| .const ConstName Levels => return .const ConstName Levels
+	| .app Function Argument => return .app (← decoded_child Decoded Function) (← decoded_child Decoded Argument)
+	| .lam BinderName Binder Domain Body =>
+		return .lam BinderName (← decoded_child Decoded Domain) (← decoded_child Decoded Body) Binder
+	| .forallE BinderName Binder Domain Body =>
+		return .forallE BinderName (← decoded_child Decoded Domain) (← decoded_child Decoded Body) Binder
+	| .letE BinderName Domain Value Body NonDependent =>
+		return .letE BinderName (← decoded_child Decoded Domain) (← decoded_child Decoded Value)
+			(← decoded_child Decoded Body) NonDependent
+	| .lit Value => return .lit Value
+	| .proj StructName Field Body => return .proj StructName Field (← decoded_child Decoded Body)
+
+def chunk_payload (Node : TypeChunk) : Json :=
+	match Node with
+	| .bvar Bound => Json.arr #[toJson "bvar", toJson Bound]
+	| .sort Value => Json.arr #[toJson "sort", toJson (reprStr Value)]
+	| .const ConstName Levels =>
+		Json.arr #[toJson "const", toJson ConstName.toString, toJson (Levels.map reprStr)]
+	| .app Function Argument => Json.arr #[toJson "app", toJson Function, toJson Argument]
+	| .lam BinderName Binder Domain Body =>
+		Json.arr #[toJson "lam", toJson BinderName.toString, toJson (reprStr Binder), toJson Domain, toJson Body]
+	| .forallE BinderName Binder Domain Body =>
+		Json.arr #[toJson "forall", toJson BinderName.toString, toJson (reprStr Binder), toJson Domain, toJson Body]
+	| .letE BinderName Domain Value Body NonDependent =>
+		Json.arr #[toJson "let", toJson BinderName.toString, toJson Domain, toJson Value, toJson Body, toJson NonDependent]
+	| .lit Value => Json.arr #[toJson "literal", toJson (reprStr Value)]
+	| .proj StructName Field Body =>
+		Json.arr #[toJson "projection", toJson StructName.toString, toJson Field, toJson Body]
+
+def chunk_scope (Node : TypeChunk) : String :=
+	match Node with
+	| .bvar _ => "index 0 is the nearest surrounding binder"
+	| .lam _ _ _ _ | .forallE _ _ _ _ => "domain uses current scope; body pushes this typed binder"
+	| .letE _ _ _ _ _ => "domain and value use current scope; body pushes this typed let binder"
+	| _ => "all children use current scope"
+
+def atomic_chunk (Node : TypeChunk) : Option Expr :=
+	match Node with
+	| .sort Value => some (.sort Value)
+	| .const ConstName Levels => some (.const ConstName Levels)
+	| .lit Value => some (.lit Value)
+	| _ => none
+
+structure CompleteView where
+	Data : Json
+	Text : String
+	NodeCount : Nat
+	AtomicCount : Nat
+
+def complete_options (Settings : Lean.Options) : Lean.Options :=
+	Settings.setBool `pp.all true |>.setBool `pp.universes true |>.setBool `pp.explicit true
+		|>.setBool `pp.deepTerms true |>.setBool `pp.proofs true
+		|>.setBool `pp.letVarTypes true |>.setBool `pp.beta false |>.setBool `pp.tagAppFns true
+		|>.set `pp.maxSteps (10000000 : Nat) |>.set `maxRecDepth (8192 : Nat)
+
+def build_complete_view (Term : Expr) (Declared : List Name) (ActualName : Name) : MetaM CompleteView := do
+	unless !Term.hasLooseBVars do throwError "loose bound variable in original complete type"
+	let State := ((collect_complete_type_nodes Term).run {}).2
+	let mut Ids : ExprStructMap Nat := {}
+	let mut Index : Nat := 0
+	for Original in State.Terms do
+		if Ids[(⟨Original⟩ : ExprStructEq)]?.isSome then throwError "duplicate raw expression chunk"
+		Ids := Ids.insert ⟨Original⟩ Index
+		Index := Index + 1
+	let some Root := Ids[(⟨Term⟩ : ExprStructEq)]?
+		| throwError "original type chunk root is absent"
+	unless Root + 1 == State.Terms.size do throwError "complete type chunk root is not final"
+	let mut Decoded : Array Expr := #[]
+	let mut Rows : Array Json := #[]
+	let mut Lines := #["lean-kernel-scope-dag-v1",
+		"universes " ++ (toJson (Declared.map Name.toString)).compress, "root " ++ toString Root]
+	let mut AtomicCount : Nat := 0
+	let mut LastRebuilt : Expr := Term
+	Index := 0
+	for Original in State.Terms do
+		let Node ← make_chunk Original Ids Index Declared
+		let Rebuilt ← decode_chunk Node Decoded
+		unless same_expr_struct Original Rebuilt do throwError "chunk reconstruction differs from actual Expr node"
+		let mut AtomicText := Json.null
+		if let some Atom := atomic_chunk Node then
+			let Format ← ppExpr Atom
+			let Printed := Format.pretty
+			if Printed.contains '⋯' || Printed == "failed to pretty print expression (use 'set_option pp.rawOnError true' for raw representation)" then
+				throwError "atomic pretty-print omitted or failed; complete view refused"
+			AtomicText := toJson Printed
+			AtomicCount := AtomicCount + 1
+		let Row := Json.mkObj [("constructor", chunk_payload Node),
+			("scope", toJson (chunk_scope Node)), ("atomic_pp_all", AtomicText)]
+		Rows := Rows.push Row
+		Lines := Lines.push ("@" ++ toString Index ++ " := " ++ Row.compress)
+		LastRebuilt := Rebuilt
+		Decoded := Decoded.push Original
+		Index := Index + 1
+	unless Decoded.size == State.Terms.size && Rows.size == State.Terms.size do
+		throwError "incomplete complete-type chunk coverage"
+	let RebuiltRoot := LastRebuilt
+	unless same_expr_struct Term RebuiltRoot && !RebuiltRoot.hasLooseBVars do
+		throwError "complete chunk root structural or scoped reconstruction failed"
+	let OriginalDag := LeanVerifyV2.expr_json Term
+	let RebuiltDag := LeanVerifyV2.expr_json RebuiltRoot
+	unless OriginalDag.compress == RebuiltDag.compress do
+		throwError "rebuilt complete view differs from original expression transport"
+	let Data := Json.mkObj [("encoding", toJson "lean-kernel-scope-dag-v1"),
+		("declaration", toJson ActualName.toString), ("universes", toJson (Declared.map Name.toString)),
+		("root", toJson Root), ("nodes", Json.arr Rows), ("type_expression", OriginalDag),
+		("all_nodes_reconstructed", toJson true), ("root_structurally_equal", toJson true),
+		("original_transport_equal", toJson true), ("atomic_ppExpr_calls", toJson AtomicCount),
+		("compound_ppExpr_calls", toJson (0 : Nat))]
+	return CompleteView.mk Data (String.intercalate "\n" Lines.toList ++ "\n") Rows.size AtomicCount
+
+def inspect_declaration (ActualName : Name) (ExpectedName : Option Name)
+	(TypeRepresentation : String := "flat-pp-all") : CommandElabM Json := do
+	unless TypeRepresentation == "flat-pp-all" || TypeRepresentation == "lean-kernel-scope-dag-v1" do
+		throwError "unsupported complete type representation"
 	let Environment := (← getEnv).setExporting false
 	let some Info := Environment.checked.get.find? ActualName
 		| throwError "Exact root declaration not found: {ActualName}"
 	let Axioms ← collectAxioms ActualName
 	let Used := dependency_closure Environment [ActualName]
 	let SemanticUsed := semantic_closure Environment Info.type.getUsedConstants.toList
-	let FullType ← liftTermElabM <| withOptions
-		(fun Options => Options.setBool `pp.all true |>.setBool `pp.universes true |>.setBool `pp.explicit true)
-		(do return (← ppExpr Info.type).pretty)
+	let TypeView ← if TypeRepresentation == "lean-kernel-scope-dag-v1" then
+		liftTermElabM <| withOptions complete_options <|
+			build_complete_view Info.type Info.levelParams ActualName
+	else
+		pure (CompleteView.mk Json.null "" 0 0)
+	let FullType ← if TypeRepresentation == "flat-pp-all" then
+		liftTermElabM <| withOptions
+			(fun Options => Options.setBool `pp.all true |>.setBool `pp.universes true |>.setBool `pp.explicit true
+				|>.setBool `pp.deepTerms true |>.setBool `pp.proofs true
+				|>.set `pp.maxSteps (10000000 : Nat) |>.set `maxRecDepth (8192 : Nat))
+			(do
+				let Printed := (← ppExpr Info.type).pretty
+				if Printed.contains '⋯' then
+					throwError "type pretty-printing omitted terms; complete readable type unavailable"
+				return Printed)
+	else
+		pure TypeView.Text
 	let mut Comparison := Json.mkObj [("status", toJson "not_requested")]
 	let mut ExpectedStatement := Json.null
 	if let some ExpectedName := ExpectedName then
@@ -144,7 +394,9 @@ def inspect_declaration (ActualName : Name) (ExpectedName : Option Name) : Comma
 		let ModulePath ← findOLean ModuleName
 		Modules := Modules.push <| Json.mkObj [("module", toJson ModuleName.toString), ("olean", toJson ModulePath.toString)]
 	let Nodes := Used.toArray.qsort Name.lt |>.map fun Name => node_json Environment Name (SemanticUsed.contains Name)
-	return Json.mkObj [
+	let mut Fields := [
+		("expression_transport", toJson "lean-expr-dag-v2"),
+		("projection_dependencies", toJson ((Expr.proj `Prod 0 (.bvar 0)).getUsedConstants.contains `Prod)),
 		("declaration", toJson ActualName.toString),
 		("kind", toJson (kind_name Info)),
 		("actual_type", toJson FullType),
@@ -160,10 +412,19 @@ def inspect_declaration (ActualName : Name) (ExpectedName : Option Name) : Comma
 		("loaded_module_count", toJson Environment.header.moduleNames.size),
 		("module_inventory_scope", toJson "loaded_environment"),
 		("imported_modules", Json.arr Modules)]
+	if TypeRepresentation == "lean-kernel-scope-dag-v1" then
+		Fields := Fields ++ [("type_representation", toJson TypeRepresentation), ("type_view", TypeView.Data)]
+	return Json.mkObj Fields
 
 elab "#lean_verify_v2 " Actual:ident " expected " Expected:ident " output " Output:str : command => do
 	let ExpectedName := if Expected.getId == `LeanVerifyV2.no_expected then none else some Expected.getId
 	let Result ← inspect_declaration Actual.getId ExpectedName
+	IO.FS.writeFile Output.getString (Result.compress ++ "\n")
+
+elab "#lean_verify_v2 " Actual:ident " expected " Expected:ident
+	" representation " Representation:str " output " Output:str : command => do
+	let ExpectedName := if Expected.getId == `LeanVerifyV2.no_expected then none else some Expected.getId
+	let Result ← inspect_declaration Actual.getId ExpectedName Representation.getString
 	IO.FS.writeFile Output.getString (Result.compress ++ "\n")
 
 end LeanVerifyV2

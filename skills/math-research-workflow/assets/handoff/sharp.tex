@@ -1,0 +1,17 @@
+由上面的余项恒等式及零序列的情形, $C=4$ 时原式成立. 为说明常数不能再小, 令
+\[
+ x_j=j^{-1/2}-(n+1)^{-1/2}\quad(1\le j\le n+1),\qquad
+ H_n=\sum_{j=1}^n j^{-1}.
+\]
+此序列非零且满足端点条件. 由 $\sum_{j=1}^n j^{-1/2}\le 1+\int_1^n t^{-1/2}\,dt
+=2\sqrt n-1$, 展开得
+\[
+ A(x)=H_n-\frac{2}{\sqrt{n+1}}\sum_{j=1}^n j^{-1/2}+\frac{n}{n+1}\ge H_n-4.
+\]
+平移不改变差分. 对 $1\le j\le n$, 包括最后一步, 有
+\[
+ 0<x_j-x_{j+1}=\frac12\int_j^{j+1} t^{-3/2}\,dt\le\frac1{2j^{3/2}},
+ \qquad 0<E(x)\le\frac{H_n}{4}.
+\]
+任给 $\varepsilon>0$, 由调和级数发散可取 $H_n>\max\{4,16/\varepsilon\}$.
+此时 $A(x)/E(x)\ge4-16/H_n>4-\varepsilon$. 因而没有小于 $4$ 的统一常数.

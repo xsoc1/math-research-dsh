@@ -1,5 +1,82 @@
 # Release history
 
+## 2.3.0 (2026-12-13)
+
+Add [submission checks](v2-submission.md) with one exact theorem per claim,
+explicit externally confirmed premises and two isolated reviews. The strict
+verifier still rejects extra axioms. Measure the compiler's projection-name
+dependency convention for both declaration and expected-type inspection.
+
+## 2.2.4 (local Source38 integration, 2026-11-05)
+
+Join the inherited complete scoped-type and final/recheck-guard source with
+Source38 compound metadata through the existing runtime, feedback, development
+and exact-verifier entry points. A negotiated wire request covers at most
+512 providers in serial metadata chunks of at most 128, each fully released.
+Fresh Python artifact bindings, compiler resolution and final producer/epoch
+checks remain mandatory; scalar16 rotation and custom transport calls remain.
+
+Retain DiscoverImports imports `Lean.Elab.Import` and the public
+`Lean.Data.Json.FromToJson`, without adding Printer or Basic. Add the two
+header controls alongside the 45 inherited additional methods. Original197
+cases and historical review scopes are unchanged.
+The [current local integration state](https://github.com/xsoc1/rigorous-open-math-research/blob/main/plugins/lean-verify/README.md#local-source38-integration-224)
+is recorded separately from the predecessor entries below.
+
+## 2.2.0 (private Source28 source candidate, 2026-10-21)
+
+Add explicit opt-in lean-kernel-scope-dag-v1 type output through the existing
+verifier, target-list and interface-query APIs. Retain default flat pp.all and
+all expected-type, full transport, closure, axiom and freshness checks. Native
+per-node/fresh-root structural reconstruction is paired with independent
+Python data reconstruction, complete row-text checks and mode/digest identities.
+Replay preserves the recorded representation. Unknown/incomplete modes fail.
+Add source for positive and refusal controls without changing old methods or
+limits. This entry records an uncompiled, untested private candidate, not an
+integration review, installation, release, native save or adoption.
+
+## 2.1.2 (local correction, 2026-10-09)
+
+Require the development entrance's output directory to be outside the project
+and not its ancestor; reject every project-internal output rather than exclude
+project source subtrees. Include the strict verifier's complete tool set in
+loaded and common identities, including the build guard and manifest schema.
+Finish status manifest/contract/stdout/job reads before final freshness checks
+and bind the summary and job-output bytes across that pass. Increase supported
+type-printing limits in development and strict probes and reject readable
+types containing Lean's omission marker. Complete encoded expressions and
+dependency bindings remain required. Original v1/v2 negative reviews and
+actual reproductions remain preserved; this entry asserts no review approval,
+installation, release or universal speedup.
+
+## 2.1.1 (local correction, 2026-10-09)
+
+Recheck trial sources and destination bytes after the potentially slow runtime
+and import queries, immediately before atomic saving. Recheck every selected
+manifest in one terminal pass, with common source, declared-input, runtime,
+tool and listed-evidence bindings observed before and after it; recompute each
+row and the combined result from that terminal pass. Durable status uses the
+same stability boundary. Hash target-list bytes from the actual parsed read.
+These are observed freshness checks, not an OS-wide filesystem transaction.
+The first independent v1 review and actual race reproductions remain retained;
+current acceptance requires new frozen evidence and a fresh correction review.
+
+## 2.1.0 (local development, 2026-10-08)
+
+Add an executable proof-development entrance for project/mathlib source
+discovery, actual interface probes, candidate feedback, fresh atomic saving,
+nonempty independent target lists and existing durable workflow jobs. Final
+root checks still use the exact verifier and evidence rechecker. Extend exact
+contracts with optional input-file bindings for target lists and informal
+sources. Actual validation and source versions are recorded by the current
+joint-development delivery; this entry does not assert installation or release.
+
+## 2.0.1 (working tree, 2026-09-20)
+
+Require blind formal readback and separate isolated comparison; retain exact machine evidence and partial-formalization boundaries.
+
+Validation and publication are recorded in the round 2 correction report; a version field does not establish installation or release.
+
 ## 2.0.0
 
 Concise, independent research guidance; reusable experience from successful and failed routes; versioned literature and annotations; current-state continuity; exact Lean target verification and reusable local feedback. Legacy immutable evidence stays readable. See the repository 2.0 implementation report for tested scope.
@@ -59,6 +136,36 @@ Concise, independent research guidance; reusable experience from successful and 
 - 构建鲁棒性增强: `verify_lean_project.py --build` 支持
   `--build-targets` (单文件 `lake env lean`, 不做全量 build)、`--use-cache`
   (先 `lake exe cache get`) 与 `--build-timeout`; 超时记录为失败而非成功.
+
+
+## 2.2.1 - 2026-10-24
+
+- Bound canonical development metadata sessions to 16 completed header/resolution/metadata requests before the existing close, EOF drain and restart. Preserve the same inventory deadline and complete source/artifact bindings. Custom and subclass transport behavior is preserved; strict verification remains separate.
+
+
+## 2.2.2 (private Source35 correction candidate, 2026-10-24)
+
+Restore the existing focused artifact-I/O contract of at most four contiguous
+tasks per bounded resolution batch. Keep the same four-worker shared pool,
+full ordered records and fresh per-file reads. Preserve Source34 canonical
+metadata-session rotation and the original verifier, runtime and deadlines.
+The original focused assertions reproduced 14/16 tasks; their failures and
+the independent negative review remain preserved. Focused executor test
+adaptation is separate from product code. This source-only candidate claims
+no test, Lean, software, performance, adoption, installation or release pass.
+
+
+## 2.2.3 local Source36 candidate (2026-10-25)
+
+Compute the candidate/producer module union once for each final-forest consumer projection. The previous loop rebuilt the same set for every module. Per-source closure and provider-scope comparisons, complete artifact and source bindings, original verifier, current-code identity checks, and all action/resource limits are unchanged. Source35 actual aSeq145 final batch timed out and is retained as incomplete evidence. Source36 tests, native trial/save, exact verification, independent software review and adoption are pending; no Source35 approval is transferred.
+
+
+## 2.2.4 local Source37 candidate
+
+- Add an explicit immutable final/recheck guard bundle while retaining the production seven-argument forest adapter call.
+- Recheck each Completed closure with one fresh union inventory, exact per-source inputs, irreversible callback failure and one absolute deadline.
+- Keep fresh post-return and terminal-epoch source/four-part artifact checks; final completion remains a separate protocol.
+- Prior unversioned author stage passed twenty synthetic and three unchanged adapter tests. This new freeze still requires full original controls, real Lean, independent software acceptance and adoption.
 
 ## Changelog (2026-09-09, DSH 2.0 adaptation)
 

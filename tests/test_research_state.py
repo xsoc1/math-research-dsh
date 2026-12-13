@@ -119,6 +119,13 @@ class ResearchStateTests(unittest.TestCase):
 		state.start_job(self.Project, "missing", [str(self.Project / "absent-executable")])
 		self.assertEqual(self.wait_job("missing")["state"], "FAILED_TO_START")
 
+	@unittest.skipUnless(os.name == "nt", "actual Windows console API control")
+	def test_background_job_child_has_no_console_window(self):
+		self.start("hidden-child", "import ctypes; print(ctypes.windll.kernel32.GetConsoleWindow())")
+		Record = self.wait_job("hidden-child")
+		self.assertEqual(Record["state"], "SUCCEEDED")
+		self.assertEqual((self.Project / Record["stdout"]).read_text().strip(), "0")
+
 	def test_pid_reuse_is_unknown_and_never_dispatches(self):
 		state.create_job(self.Project, "orphan", dict(kind="local", command=["unused"], cwd=".", inputs={}, timeout_seconds=None))
 		state.update_job(self.Project, "orphan", dict(state="RUNNING", supervisor_pid=os.getpid(), supervisor_identity="old-process"))
@@ -140,7 +147,7 @@ class ResearchStateTests(unittest.TestCase):
 		os.kill(Record["supervisor_pid"], 9)
 		Replay = self.start("killed-supervisor", Code)
 		self.assertFalse(Replay["dispatched"])
-		while(time.monotonic() < Deadline and not (self.Project / "orphan-effect").exists()):
+		while(time.monotonic() < Deadline and (not (self.Project / "orphan-effect").exists() or (os.name == "nt" and state.process_identity(Record["child_pid"]) is not None))):
 			time.sleep(.02)
 		self.assertEqual((self.Project / "orphan-effect").read_text(), "once")
 		self.assertFalse(state.job_status(self.Project, "killed-supervisor")["result_applies_to_current_inputs"])
@@ -156,6 +163,26 @@ class ResearchStateTests(unittest.TestCase):
 		Result = subprocess.run([sys.executable, str(Script), "--project", str(self.Project)], capture_output=True, text=True)
 		self.assertEqual(Result.returncode, 1)
 		self.assertEqual(json.loads(Result.stdout)["status"], "DATA_ISSUES")
+
+	def test_validation_surfaces_pending_reconciliation_without_dispatch(self):
+		Script = ROOT / "skills/math-research-workflow/scripts/validate_pipeline.py"
+		def inspect():
+			Result = subprocess.run([sys.executable, "-X", "utf8", str(Script), "--project", str(self.Project)],
+				capture_output=True, encoding="utf-8")
+			self.assertEqual(Result.returncode, 0, Result.stderr)
+			return json.loads(Result.stdout)["warnings"]
+
+		state.register_external(self.Project, "missing-response", "provider", "request")
+		state.create_job(self.Project, "lost-supervisor", dict(kind="local", command=["unused"], cwd=".", inputs={}, timeout_seconds=None))
+		state.update_job(self.Project, "lost-supervisor", dict(state="RUNNING", child_pid=os.getpid(),
+			child_identity=state.process_identity(os.getpid())))
+		Warnings = inspect()
+		self.assertEqual({W["job_id"] for W in Warnings}, {"missing-response", "lost-supervisor"})
+		self.assertEqual(state.load_job(self.Project, "missing-response")["state"], "UNKNOWN")
+		self.assertEqual(state.load_job(self.Project, "lost-supervisor")["state"], "RUNNING")
+		(self.Project / "result.txt").write_text("finished")
+		state.record_result(self.Project, "missing-response", "SUCCEEDED", "result.txt")
+		self.assertEqual([W["job_id"] for W in inspect()], ["lost-supervisor"])
 
 	def test_external_lost_response_reconciles_without_resubmitting(self):
 		First = state.register_external(self.Project, "remote", "test-provider", "stable-request", ["input.txt"])

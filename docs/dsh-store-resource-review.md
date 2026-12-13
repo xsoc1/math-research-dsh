@@ -1,4 +1,4 @@
-# DSH STORE #1185: 九项资源的逐项审查说明
+# DSH STORE #1185: 十五项资源的逐项审查说明
 
 用本说明和[机器可读清单](dsh-store-resource-review.json)核对各资源的用途、调用边界、字节数、原字节和 LF 规范化 SHA-256、Git blob 及父源对应. 2.0.5 保留全部 140 个原研究资源, 包内研究代码与
 [2.0.4](https://github.com/xsoc1/math-research-dsh/commit/2ddaa456f8b801efa321deb474abcbcda4a88a69) 相同.
@@ -7,7 +7,7 @@
 
 [2026-10-16 维护方回复](https://github.com/AI-Scarlett/DSH-Store/issues/1185#issuecomment-6213277159)要求解释 Lean 模板、校验清单、Blueprint 占位文件和 Mermaid. 2.0.4 已提供这六项说明. 用 [Store 当前扫描器 ac44d89](https://github.com/AI-Scarlett/DSH-Store/tree/ac44d89f1f897ad0cdf0c85e9104381caf5ca191) 对 2.0.4 的固定 Git 树作只读重放: 150 个分发文件中, 62 个源文件进入扫描, Mermaid 已在扫描范围, 仍有 8 个文件类型未获扫描覆盖. 状态原因只枚举前五项, 不能当作完整清单.
 
-本版补充此前漏记的 `evidence_inventory.csv` 和两份 `.tex` 模板. 下列九项是仍未覆盖的八项加上已纳入扫描的 Mermaid. [Store 准入逻辑](https://github.com/AI-Scarlett/DSH-Store/blob/ac44d89f1f897ad0cdf0c85e9104381caf5ca191/src/admission-review.mjs)会先将扫描不完整的固定源码判为 `incomplete`; 随包作者说明不能替代这一门禁. 在保留研究功能的前提下, 需要 Store 补全这些类型的覆盖, 再对实际文件、网络和命令权限作独立准入判断.
+2.0.5 补充此前漏记的 `evidence_inventory.csv` 和两份 `.tex` 模板. 当时的九项是仍未覆盖的八项加上已纳入扫描的 Mermaid. [Store 准入逻辑](https://github.com/AI-Scarlett/DSH-Store/blob/ac44d89f1f897ad0cdf0c85e9104381caf5ca191/src/admission-review.mjs)会先将扫描不完整的固定源码判为 `incomplete`; 随包作者说明不能替代这一门禁. 在保留研究功能的前提下, 需要 Store 补全这些类型的覆盖, 再对实际文件、网络和命令权限作独立准入判断.
 
 清单展开 manage `MANIFEST.sha256` 的全部成员并绑定调用源码.
 其中 `scripts/sync-from-parent.py` 和 `scripts/validate_all.py` 是 checkout 维护工具,
@@ -15,11 +15,11 @@
 
 ## 完整性对应
 
-根 [upstream.lock.json](../upstream.lock.json) 绑定父提交 `72a1cc17ce98f3d3fd3b001d7b25d442ba2d3803` 和适配后的 140 个资源的 LF 规范化摘要.
-八项直接复制资源的 Git blob 已与该父提交的原文件比对; `MANIFEST.sha256` 是 DSH 同步器在布局/正文适配后生成的派生文件, 不冒称父仓库原始 manifest.
+根 [upstream.lock.json](../upstream.lock.json) 绑定父提交 `091dce5122f5f5744ca5c34e8e9d2b9bd667d2d8` 和适配后的 178 个资源的 LF 规范化摘要.
+十四项直接复制资源的 Git blob 已与该父提交的原文件比对; `MANIFEST.sha256` 是 DSH 同步器在布局/正文适配后生成的派生文件, 不冒称父仓库原始 manifest.
 它完整列出 manage bundle 除清单自身外的成员. 根 lock 再绑定 manifest 自身, 避免自摘要循环.
 
-校验门禁同时检查九项资源覆盖、重复记录、摘要、清单全部成员、调用源码和引用锚点.
+校验门禁同时检查十五项资源覆盖、重复记录、摘要、清单全部成员、调用源码和引用锚点.
 提供 tarball 时, 它在内存中逐成员对比本次源码, 并拒绝额外、重复及非普通文件成员.
 核对过程不运行 Lean、项目初始化器或其他随包研究程序.
 
@@ -118,13 +118,28 @@ flowchart TD
 
 为 Lean 验证后的证明交付提供排版骨架. 初始化器只生成 `papers/` 入口说明; 用户或 agent 选择取用并完成文稿后才编译. 原件没有显式 shell escape、外部文献读取或 BibTeX 调用; XeLaTeX 字样是注释, 示例链接用于排版. 编译读取 TeX 环境的类和包, 写本地 PDF/辅助文件. 源中 `lake build: passed`、零 `sorry`/`axiom` 和 Lean 路径都是待填写的示例, 不执行 Lean, 不产生核验回执.
 
+## 10-15. 离散 Hardy 不等式交付样例
+
+2.1.0 新增六项, 位于 `skills/math-research-workflow/assets/handoff/`. 两份选材均是演示研究稿, 不带独立审查或 Lean 通过记录.
+
+| 文件 | 何时读取 | 用途 |
+| --- | --- | --- |
+| `endpoint.tex` | brief.json | 直接截断失败的证明 |
+| `question.tex` | 两份选材 | 问题、边界与记号 |
+| `remainder.tex` | solved.json | 余项、严格性 |
+| `sample.csv` | brief.json | 用 example.py 手动重算的四行有限样本 |
+| `sharp.tex` | solved.json | 逼近最优常数的构造 |
+| `upper.tex` | brief.json | 统一上界 |
+
+按请求调用 `scripts/deliver.py` 时, 从项目内读取选材和文件, 在新目录写入证据副本及研究稿. 选材本身不会执行示例程序. 仅显式 `--pdf` 在临时目录以 `-no-shell-escape` 调用 XeLaTeX, 仍需可信 TeX 和可用的本地软件包. 示例不发网络请求. 材料缺失或编译失败不会颁发回执.
+
 ## 复核与维护命令
 
 从本源码 checkout 执行, Python 3.10+, 核对程序只用标准库:
 
 ```sh
 python scripts/dsh-resource-review.py
-python scripts/dsh-resource-review.py --archive /absolute/path/math-research-dsh-2.0.5.tgz
+python scripts/dsh-resource-review.py --archive /absolute/path/math-research-dsh-2.1.0.tgz
 python tests/test_store_resource_review.py -v
 ```
 

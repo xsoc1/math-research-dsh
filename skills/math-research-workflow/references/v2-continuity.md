@@ -66,8 +66,13 @@ an observed change stays recorded even if files are later restored. A bookkeepin
 failure after launch is `UNKNOWN`, with child identity and recovery logs when
 available. `FAILED_TO_START` is reserved for a confirmed child-creation failure.
 
-`recorded_inputs_match_current` describes the recorded hashes and observed
-execution boundaries. Arbitrary commands can read mutable or undeclared inputs;
+Use `inputs_match` and `changed_inputs` to report changes to declared files.
+With no declared inputs the comparison is vacuous. `recorded_inputs_match_current`
+also requires success, intact evidence and, for local jobs, matching observations.
+It is always false for `UNKNOWN`, even if nothing changed. Do not infer an
+input mismatch from that flag alone.
+
+Arbitrary commands can read mutable or undeclared inputs;
 the helper cannot rule out a temporary change between observations. Consequently,
 `result_applies_to_current_inputs` is `null`, not a certificate of applicability.
 Use the specific verifier's immutable source/environment evidence before reusing
@@ -93,7 +98,9 @@ No production Fuse or Prove2Me integration is implied by this generic interface.
 ## Data health and historical runs
 
 `validate_pipeline.py --project <project> [--scope <directory>]` checks current
-continuity data. It does not impose a research sequence or certify mathematics.
+continuity data. Read warnings even when data checks pass: unknown external
+requests and local jobs without a live supervisor need reconciliation before
+any retry. It does not impose a research sequence or certify mathematics.
 Add `--archives` to this command or to `research_state.py inspect` to check saved
 checkpoint, history and observation identities without restoring anything. A
 damaged record is reported locally while other current progress stays readable.

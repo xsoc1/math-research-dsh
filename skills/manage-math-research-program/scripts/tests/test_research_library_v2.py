@@ -25,6 +25,26 @@ class LibraryV2Tests(unittest.TestCase):
 	def tearDown(self):
 		self.Temp.cleanup()
 
+	def test_malformed_metadata_is_opaque_and_cannot_bypass_gate(self):
+		Bad = self.Root / "tools/broken.md"
+		Bad.write_text("---\ntitle: Density: bad YAML\n---\nUnverified opaque-marker claim.\n")
+		Result = library.make_index(self.Root, ReadmePath="tools/README.md")
+		self.assertEqual(Result["blocked"], 1)
+		self.assertFalse(library.query_tools(self.Root, "opaque-marker", IncludeUnreviewed=True)["hits"])
+		History = library.query_tools(self.Root, "opaque-marker", IncludeUnreviewed=True, IncludeAffected=True)
+		self.assertEqual(len(History["hits"]), 1)
+		self.assertFalse(History["hits"][0]["reuse_allowed"])
+		self.assertEqual(History["hits"][0]["trust"], "HISTORY_ONLY_NOT_REUSE")
+		self.assertFalse(History["hits"][0]["dependencies_known"])
+		self.assertNotIn("broken.md", (self.Root / "tools/README.md").read_text())
+
+	def test_refresh_checks_corrupt_snapshot_even_when_card_unchanged(self):
+		Snapshot = self.Root / self.Card["version"]
+		Snapshot.write_text("corrupted historical version")
+		Result = library.make_index(self.Root)
+		self.assertEqual(Result["verdict"], "CORRECTIONS_INVALID")
+		self.assertFalse(library.query_tools(self.Root, "positivity")["hits"])
+
 	def test_small_card_reuses_identity_and_retains_metadata(self):
 		Again = library.save_card(self.Root, dict(content="A compact positivity estimate.", title="Estimate", conditions=["x in [0, 1]"]))
 		self.assertTrue(Again["reused"])

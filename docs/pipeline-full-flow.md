@@ -1,8 +1,118 @@
+# 数学研究工作流 · 从问题到可核查的结果
+
+先判断用户委托了什么. 开题需要查清哪些工作已经存在; 接续要找到真正改变
+结论的下一步. 不要求每次调用所有组件.
+
+```mermaid
+flowchart TD
+    B{"本次委托"}
+    B -->|一次性问题| C["直接回答或按要求调研"]
+    B -->|新项目| D["选定独立目录"]
+    D -->|短开题| E["查原文与缺口"]
+    D -->|长期调研| H1["先建仓再分批调研"]
+    E -->|一次建仓写入| F["首页 · 地图 · 接续"]
+    H1 --> F
+    F -->|只开题| G["交付证据与下一步"]
+    B -->|已有项目| H["核对进度与未决任务"]
+    H --> I["选取关键数学步骤"]
+    F -->|继续研究| I
+    I --> J["推导 · 反例 · 计算 · Lean"]
+    J -->|仍有可检验的缺口| I
+    J -->|简短答复| G
+    J -->|交接或成稿| M["选取原题、论证与证据"]
+    M --> N["简报 · 正文 · 地图 · 复现"]
+    N -->|交研究稿| G
+    N -->|正式提交| P["每项结论对应 Lean 定理 · 列出引用公理"]
+    P --> Q["盲读声明 · 另人核对引用与整稿"]
+    Q -->|全部通过| R["封装已核验版本"]
+    R --> G
+    Q -->|缺项或退回| L
+    J -->|申请核验或修复| K["精确核验与独立复核"]
+    K -->|通过| G
+    K -->|退回| L["隔离 · 查依赖 · 修订"]
+    L --> I
+```
+
+### 新项目: 先调研再求解
+
+按[开题指引](../skills/math-research-workflow/references/project-start.md)
+选定独立目录, 从提示词提取题目和精确问题. 短开题由模型先读材料, 再用
+`start_project.py` 一次创建本地 Git 仓库和相互链接的入口. 长调研先建仓以便随时续接.
+脚本只记录实际提供的内容, 不负责检索或证明.
+
+从中英文开放检索、原始文献列表、公开代码项目、专业社群与独立线索找候选.
+先对照最接近的原文和反例或勘误, 再投入昂贵验证. 明确来源、假设、差距、访问
+限制与下一步. 若原文已回答问题, 给出对照; 只委托开题时到此停止.
+
+### 已有项目: 在原入口接续
+
+从当前进度和相关证明出发. [续接工具](../skills/math-research-workflow/references/v2-continuity.md)
+可帮助核对作业与输入, 未知结果先查证再重试. 不重建仓库, 不默认重新做全域调研.
+[首页与研究地图](../skills/math-research-workflow/references/project-pages.md)
+分别回答“最强结论是什么”和“它依赖什么”. 图与文字同步, 原文与人的批注保留.
+
+### 选路与协作: 先判断缺哪一步
+
+例如, 已有证明对每个参数给出一个截断点, 目标却是对所有参数一致的尾估计.
+先试一个随参数移到任意高频的尖峰. 若它满足已有估计却破坏一致性, 就知道
+重算更多固定参数不能补上缺口. 再查原问题的结构能否排除它, 或直接估计一致尾和.
+这区分了[估计不够强与原命题错误](../skills/rigorous-open-math-research/references/v2-research-experience.md).
+
+题名搜不到时, 按障碍查[已有步骤](../skills/manage-math-research-program/references/task-context.md#find-a-step-in-another-subject).
+例如用 `reuse --query "uniform tail"` 取至多三条线索. 若只命中“缺一致尾界”,
+这是尚待解决的问题, 不是可引用的尾界. 查原文的量词、常数依赖和证明位置后再选用.
+有价值的中间步骤只留[一条批注](../skills/manage-math-research-program/references/v2-library.md#save-the-move-not-a-second-paper-summary):
+遇到什么障碍、如何处理、原文位置. 第二个问题实际使用或需独立引用时再建卡.
+新出处补注原版本; 推广另述条件和证明, 地图按实际使用的命题连边.
+
+一条紧密相连的证明直接做. [需要分工时](../skills/math-research-workflow/references/collaboration.md),
+由有权限和工具的协调者分出可独立交付的部分. 例如自己推一般公式, 请计算者只返回
+小规模全枚举、覆盖数和取等样例. 收到后对照公式, 用不符的样例定位遗漏的边界情形.
+不能派发时说明限制, 自行计算不等于独立核验. 只委托评估时不启动作业.
+
+### 交付: 让没读过对话的人接着做
+
+简短更新只需说明结论的变化、依据和剩余缺口. 需要[独立交接](../skills/math-research-workflow/references/delivery.md)
+时, 从现有项目选出原题、相关结果及实际依赖, 复用原有证明文件.
+提供给读者的简报说明最强结论、核心思想、路线障碍和需要判断的数学问题.
+正文给出独立可检查的论证, 地图把结论连回证据与复现材料.
+不把计算当证明, 不把方法失效写成原命题为假.
+
+如有值得带走的步骤, 在对应事实上选填 `reuse`. 首页和简报展示用法、适用边界、
+正文位置及已有应用或重开条件. 例如[直接截断为什么失败](../skills/math-research-workflow/assets/handoff/brief.json)
+与[平移后如何补救](../skills/math-research-workflow/assets/handoff/solved.json).
+只作启发的反例用 `related`, 真正依赖的引理用 `needs`. 不额外派发或要求逐条填表.
+
+只在交付时[生成材料](../skills/math-research-workflow/references/delivery-format.md).
+已有地图和首页按需链接到成品, 不复制全库或覆盖旧交付. 交研究稿可以有明确缺口;
+申请正式验收时, 重查成稿对原题的覆盖与引理之间新写的连接.
+
+### 正式提交: 每项结果都能查回 Lean
+
+[逐项核验并封装](../skills/lean-verify/references/v2-submission.md).
+正文、引理、反例和有限计算的数学断言均须有对应的 Lean 定理. 能调用库证明就调用;
+仅当引用结果已有可核对的外部确认, 且检索项目与相关外部库未找到可用证明时,
+才可陈述为具名公理. 地图单列每项的实际引用公理, 不能用公理填自己的缺口.
+
+先派新代理盲读编译后的声明, 再派另一位逐项核对原题、引用原文、查库证据和整稿覆盖.
+缺审、漏项或版本不符, 只交研究稿. 通过后以 `seal` 生成的目录为准, 首页列出各定理
+依赖的引用公理. 依赖外部前提与严格闭合分开报告. 封装不自动提交 Git 或发布.
+
+### 研究和接收: 按用途选择证据
+
+- [知识复用](../skills/manage-math-research-program/references/task-context.md): 命中只是线索, 回到实际条件与证据.
+- [Lean 开发](../skills/lean-verify/references/v2-development.md): 可在推导中使用. 局部编译、精确根、独立语义验收分别报告.
+- [独立核验与纠错](../skills/math-research-workflow/references/v2-verification-loop.md): 冻结最小材料, 新上下文复核. 修复后重查受影响项, 不把所有依赖自动判错.
+- 交付区分证明、条件归约、数值证据和猜想. 只有写入正式接收知识才走相应接收器. 提交、远端发布和对外发送均受实际授权限制.
+
+<details>
+<summary>历史 1.x 全流程: 仅用于旧封存任务与兼容检查</summary>
+
 > Historical 1.x protocol reference. Its fixed phases, roles and record requirements
 > apply only when explicitly operating that legacy protocol. For ordinary 2.0
 > research use the current SKILL.md and v2 guides. Immutable old evidence is unchanged.
 
-# Pipeline full flow: from a math problem to a verified result
+## Pipeline full flow: from a math problem to a verified result
 
 This document describes one full run of the math-research workflow pipeline
 (`$math-research-workflow` driving `manage-math-research-program` →
@@ -459,3 +569,5 @@ CANDIDATE_COMPLETE_PROOF        RIGOROUS_PARTIAL_RESULT
 COUNTEREXAMPLE_CANDIDATE/REFUTED  PAUSED_BUDGET (可恢复)
 NO_MATERIAL_PROGRESS             BLOCKED / INTERRUPTED (带 handoff)
 ```
+
+</details>

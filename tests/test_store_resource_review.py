@@ -38,14 +38,16 @@ class ResourceReview(unittest.TestCase):
 
 	def test_current_inventory_covers_every_requested_resource(self):
 		Result = REVIEW.validate_review(self.Root)
-		self.assertEqual(Result["resources"], 9)
+		self.assertEqual(Result["resources"], 15)
 		Inventory = REVIEW.read_json(self.Root / REVIEW.REVIEW_PATH)
 		Paths = {Item["path"] for Item in Inventory["resources"]}
 		Prefix = "skills/manage-math-research-program/assets/"
 		for Name in ("blueprint-accepted-knowledge/evidence_inventory.csv",
 			"paper-analysis.template.tex", "proof-paper.template.tex"):
 			self.assertIn(Prefix + Name, Paths)
-		self.assertEqual(Result["lockedResources"], 140)
+		for Name in ("endpoint.tex", "question.tex", "remainder.tex", "sample.csv", "sharp.tex", "upper.tex"):
+			self.assertIn("skills/math-research-workflow/assets/handoff/" + Name, Paths)
+		self.assertEqual(Result["lockedResources"], 178)
 		self.assertGreater(Result["manifestMembers"], 0)
 
 	def test_missing_or_duplicate_resource_is_rejected(self):

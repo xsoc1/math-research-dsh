@@ -276,12 +276,36 @@ LAYER_FILES["math-research-workflow"]["assets/dsh-solve-audit-workflow.js"] = WO
 
 # Parent layout changes are replayed only by this adaptation layer.
 BUNDLE_PATH_REWRITES = {
+	"math-research-workflow": (
+		("../../../assets/handoff/", "../assets/handoff/"),
+		("../../../scripts/deliver.py", "../scripts/deliver.py"),
+	),
+	"lean-verify": (
+		("../../../README.md#local-source38-integration-224",
+		 "https://github.com/xsoc1/rigorous-open-math-research/blob/main/plugins/lean-verify/README.md#local-source38-integration-224"),
+	),
 	"manage-math-research-program": (
 		("In a Codex plugin install, the gateway is", "In this DSH bundle, the gateway is"),
 		("../../runtime/", "runtime/"),
 	),
 }
 BUNDLE_FILE_REWRITES = {
+	("manage-math-research-program", "scripts/research_library.py"): (
+		('CONTEXT_SCRIPT_DIR.parents[2] / ".codex-plugin/plugin.json"',
+		 'CONTEXT_SCRIPT_DIR.parent / "upstream-plugin.json"'),
+	),
+	("manage-math-research-program", "scripts/tests/test_research_context.py"): (
+		('Path(context.__file__).resolve().parents[3]', 'Path(context.__file__).resolve().parents[1]'),
+		('Clone / "skills/manage-math-research-program/scripts"', 'Clone / "scripts"'),
+	),
+	("lean-verify", "scripts/tests/test_lean_submission.py"): (
+		("manage-math-research-program/skills/manage-math-research-program/scripts",
+		 "manage-math-research-program/scripts"),
+	),
+	("lean-verify", "scripts/tests/test_development_metadata_cache.py"): (
+		('AuthorRoot / "plugins"', 'AuthorRoot / "skills"'),
+		('SourceRoot / "plugins"', 'SourceRoot / "skills"'),
+	),
 	("lean-verify", "scripts/tests/test_v2_verifier.py"): (
 		('dir=Path(__file__).parent', 'dir=os.environ.get("LEAN_VERIFY_TEST_TMPDIR")'),
 	),
@@ -298,7 +322,13 @@ DSH_TEST_FILES = {
 	"smoke_version_bump.py", "test_sync_from_parent.py",
 }
 ROOT_TEST_PATH_REWRITES = {
+	"test_delivery.py": (
+		('"plugins/math-research-workflow"', '"skills/math-research-workflow"'),
+	),
 	"test_research_state.py": (
+		# Windows exposes an empty file before the orphan closes its log handles.
+		('while(time.monotonic() < Deadline and not (self.Project / "orphan-effect").exists()):',
+		 'while(time.monotonic() < Deadline and (not (self.Project / "orphan-effect").exists() or (os.name == "nt" and state.process_identity(Record["child_pid"]) is not None))):'),
 		('state.inspect_project(self.Project)["progress"].endswith("state/RESUME.md")',
 		 'Path(state.inspect_project(self.Project)["progress"]).as_posix().endswith("state/RESUME.md")'),
 	),
@@ -595,6 +625,11 @@ def copy_bundles(upstream: Path, dest_root: Path) -> None:
                         shutil.rmtree(victim)
                     elif victim.exists():
                         victim.unlink()
+        # Bind the same producer metadata in a standalone resourceBase.
+        if name == "manage-math-research-program":
+            metadata = upstream / "plugins" / name / ".codex-plugin/plugin.json"
+            if metadata.is_file():
+                shutil.copyfile(metadata, dst / "upstream-plugin.json")
         normalize_tree(dst)
         apply_dsh_layer(dst, name)
 

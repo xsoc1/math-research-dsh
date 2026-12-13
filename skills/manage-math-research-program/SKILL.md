@@ -1,6 +1,6 @@
 ---
 name: manage-math-research-program
-description: Maintain a long-running mathematics project's literature, reusable tools, annotations, research experience and human editable understanding. Retrieve and connect knowledge across papers, problems and sessions, and manage canonical accepted knowledge when the project uses Blueprint.
+description: Retrieve and curate mathematical literature, reusable tools, research experience, maps and human annotations. Trace disputed claims and manage accepted knowledge in Blueprint projects.
 ---
 
 ## DSH runtime notes (DSH adaptation)
@@ -17,61 +17,43 @@ the gateway is `runtime/blueprintctl.py`.
 
 # Long-term mathematics research
 
-Make accumulated research useful to the next mathematical decision. Prefer the
-project's existing progress page, tool cards and research map over parallel
-ledgers. A small project can start with a few Markdown files. Organize or solve
-the requested work directly; specialized research and Lean skills are available
-when their methods or tools help.
+Start with the current question. Use the existing progress page and map,
+not a parallel ledger. For a new independent project use `$math-research-workflow`
+when available: local Git, focused survey first, then a reader's README,
+`research_map.md` and a next action. The legacy `init_project.py` creates
+management files, not a Git repository. A lookup needs no setup.
 
-## Literature and reusable knowledge
+## Use knowledge
 
-The core is an annotatable library with pointers to actual content. Use
-[scripts/research_library.py](scripts/research_library.py) to capture a retrieved
-source, read it in bounded segments, index tools, query them and add annotations.
-The [library guide](references/v2-library.md) describes the concrete commands,
-experience comparison and the human editable understanding page.
+- [Library and experience](references/v2-library.md): use [research_library.py](scripts/research_library.py)
+  for capture, bounded reading, cards, annotations and index rebuilding.
+  Check the actual source, version, locator and conditions. Capture is not
+  reading; inspect the original when extraction may have damaged formulas.
+- [Find a step](references/task-context.md): try `reuse` by obstacle or operation,
+  `query` for breadth, `read` for the gated statement. Check the bridge yourself.
+  `context` bundles selected material; Lean links need explicit rechecking.
+- Annotate a useful proof move once: obstacle, move, locator. Make a separate
+  card when reused or cited on its own. Keep actual premises apart from analogies.
+  Record where a method fails and what could reopen it. Interruptions are not
+  counterexamples; cross-route predictions remain candidates until tested.
+- Keep the map's IDs, scope, dependencies and evidence in sync with actual
+  changes. Edit diagrams alongside their text. `update_research_map.py` appends
+  to legacy sectioned maps. Preserve human notes in `docs/PROJECT_UNDERSTANDING.md`;
+  only refresh marked generated regions. Leave a concrete next step and
+  reconcile live work before repeating it.
 
-Read enough of the original source to verify the material being used. Preserve
-its URL or publication identity, version, raw/text hashes and locators. OCR or
-text extraction may damage formulas; inspect the original when meaning is
-unclear. Distinguish actual reading from capture, and your interpretation from
-the source's claim.
+## Disputes and acceptance
 
-A tool can be a theorem, useful inequality, transformation, construction,
-algorithm or executable certificate. Start with mathematical content, known
-conditions and a source or derivation pointer. Add examples, aliases, Lean
-references or failure modes when useful. Small cards do not need an exhaustive
-form. Agent annotations are searchable and bound to the card version they
-comment on; they do not silently broaden its proof or verification scope.
+Use [corrections](references/v2-corrections.md) to suspend disputed reuse
+and trace dependents. Retain original versions. A new index, annotation or
+historical lookup cannot clear a finding. Restoration requires [fresh isolated
+review](references/v2-review.md) bound to the issue and repaired evidence,
+with real dispatch and completion records.
 
-An experience entry can preserve a successful route or a useful obstruction.
-Record what failed, its conditions and what new fact would justify another
-attempt. Distinguish disproved statements, weak methods, missing lemmas and
-infrastructure failures. Keep the old evidence when revising an interpretation.
-Cross-route comparisons can suggest a candidate invariant, definition or common
-mechanism; attach a testable prediction and keep candidate status visible.
+For canonical operations in a project with `blueprint-project.json` follow
+the [runtime guide](references/blueprint-runtime-gateway.md). Resolve the
+active manage plugin's `runtime/blueprintctl.py`, run `ensure` once for this
+project/runtime and use its gateway and reviewed receiver. Never copy or
+run project-local Blueprint tools. Ordinary notes require no submission.
 
-Keep the project understanding page readable by the human collaborator: current
-explanations, competing ideas, recent changes in understanding, and decisions or
-questions that would benefit from discussion. Preserve human edits and label
-intuition as intuition. Generated pointers and comparison views are disposable;
-source notes, comments and proofs are the durable content.
-
-## Continuity and accepted knowledge
-
-Before ending substantive work, leave enough current information to continue:
-the goal, findings and artifact pointers, unresolved points and useful next
-ideas. Use the existing progress page. For tracked jobs or atomic snapshots,
-read the workflow plugin's continuity guide if installed; otherwise use ordinary
-files and the actual task identities. Do not treat a missing response as a
-mathematical failure or restart an unknown external action blindly.
-
-A project using Blueprint keeps its physical layout in `blueprint-project.json`.
-Resolve the active manage plugin's `runtime/blueprintctl.py`, run `ensure` once for
-that project/runtime, and use the gateway for canonical query, proposals and
-reviewed integration. Do not copy or execute stale project-local Blueprint tools.
-Read [the runtime guide](references/blueprint-runtime-gateway.md) when using it.
-Preserve immutable evidence and protected accepted claims. Free-form notes and
-hypotheses need no canonical submission.
-
-[Release history](references/changelog.md).
+[Release history](references/changelog.md)

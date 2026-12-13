@@ -1,21 +1,26 @@
 # Research map: <problem slug>
 
-> This is a living, human-readable map of everything explored on this problem.
-> It is updated continuously at stage boundaries and whenever a new route,
-> intermediate result, surprise, or failure appears. Partial progress counts.
-> It reads like a survey/paper note, not a machine log.
+> Follow a question ID to its assumptions, evidence and first missing step.
+> Update changed routes and their dependents. Preserve superseded work by link.
 
 ## 1. Problem and target
 
-- Problem statement (original, complete):
-- Target:
-- Status summary (best result so far, verified/partial/open):
+### Q1
+
+State the problem with quantifiers. Link the best scoped result and the
+decisive gap. Replace the initial view with the real dependencies: solid
+arrows from input to consumer, dashed for proposed routes. Keep IDs and
+statuses in text too.
+
+```mermaid
+flowchart LR
+    Q1["Q1 · Unassessed"]
+```
 
 ## 2. Routes and methods tried
 
 | Route / method | Who (agent/human/ai) | Status | Outcome / evidence |
 | --- | --- | --- | --- |
-| <route_key> | separately-verified | `PROVED/PARTIAL/BLOCKED/REFUTED` | path + hash |
 
 ## 3. Intermediate results and unexpected findings
 
@@ -23,7 +28,7 @@
 
 ## 4. Failed attempts and failure reasons
 
-- (One bullet per failure: what was tried, why it failed, what NOT to repeat.)
+- Locate the failed step, what survives and what new fact would justify a retry.
 
 ## 5. Tools and method library
 
@@ -35,7 +40,7 @@
 
 ## 7. Avoid list (dead ends)
 
-- (Routes that are confirmed dead; do not re-walk without a materially new mechanism.)
+- Scope exclusions to what a counterexample or obstruction actually rules out.
 
 ## 8. Human / other-agent contributions
 
