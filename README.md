@@ -159,4 +159,6 @@ sync-check 从 lock 固定的父提交运行同步检查与 Q9 原件回放, 保
 - [AGENTS.md](AGENTS.md): 工作方法和本轮维护记录.
 - [AGENTS_HISTORY.md](AGENTS_HISTORY.md): 旧维护, 故障与方法来源记录; 各技能历史位于 `references/changelog.md`.
 
-许可证: [MIT](LICENSE).
+## 许可
+
+[MITNC-1.0](LICENSE) 仅适用于 xsoc1 可单独授权的原创 DSH 适配层及其文档。按 `upstream.lock.json` 同步的上游材料、上游代码的移植部分及其他第三方材料不在此范围内，保留 [MIT 许可及声明](LICENSE-UPSTREAM-MIT) 或原有条款。此前已发放的许可保持有效。

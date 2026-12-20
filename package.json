@@ -10,6 +10,7 @@
     "./package.json": "./package.json"
   },
   "files": [
+    "LICENSE-UPSTREAM-MIT",
     "index.mjs",
     "cordis.patch.yml",
     "README_EN.md",
@@ -196,7 +197,7 @@
     "skills/rigorous-open-math-research/references/subagent-delegation.md",
     "skills/rigorous-open-math-research/references/v2-research-experience.md"
   ],
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "scripts": {
     "check": "python scripts/validate_all.py . && python scripts/dsh-check-bundle.py"
   },

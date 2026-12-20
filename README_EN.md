@@ -176,4 +176,6 @@ the parent commit recorded by the lock, retaining the resulting evidence.
 - [AGENTS.md](AGENTS.md): working methods and current maintenance notes.
 - [AGENTS_HISTORY.md](AGENTS_HISTORY.md): older maintenance, failures and method provenance; skill histories live in `references/changelog.md`.
 
-License: [MIT](LICENSE).
+## License
+
+[MITNC-1.0](LICENSE) covers only original DSH adapter material that xsoc1 can license independently. Files synced under `upstream.lock.json`, material ported from upstream, and other third-party material keep their [MIT license and notices](LICENSE-UPSTREAM-MIT) or other applicable terms. Prior license grants are unaffected.
